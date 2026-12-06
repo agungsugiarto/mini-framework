@@ -5,17 +5,17 @@ namespace Mini\Framework\Exceptions\Ignition\Commands;
 use Composer\InstalledVersions;
 use Exception;
 use Illuminate\Config\Repository;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Log\LogManager;
 use Spatie\FlareClient\Flare;
 use Spatie\FlareClient\Http\Exceptions\BadResponseCode;
 
+#[Signature('flare:test')]
+#[Description('Send a test notification to Flare')]
 class TestCommand extends Command
 {
-    protected $signature = 'flare:test';
-
-    protected $description = 'Send a test notification to Flare';
-
     protected Repository $config;
 
     public function handle(Repository $config): void

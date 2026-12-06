@@ -15,14 +15,14 @@ trait InteractsWithInput
      *
      * @var array|null
      */
-    protected $json;
+    protected ?array $json = null;
 
     /**
      * Get the bearer token from the request headers.
      *
      * @return string|null
      */
-    public function bearerToken()
+    public function bearerToken(): ?string
     {
         $header = $this->getHeaderLine('Authorization');
 
@@ -41,7 +41,7 @@ trait InteractsWithInput
      * @param  string|array  $key
      * @return bool
      */
-    public function exists($key)
+    public function exists(array|string $key): bool
     {
         return $this->has($key);
     }
@@ -52,7 +52,7 @@ trait InteractsWithInput
      * @param  string|array  $key
      * @return bool
      */
-    public function has($key)
+    public function has(array|string $key): bool
     {
         $keys = is_array($key) ? $key : func_get_args();
 
@@ -73,7 +73,7 @@ trait InteractsWithInput
      * @param  string|array  $keys
      * @return bool
      */
-    public function hasAny($keys)
+    public function hasAny(array|string $keys): bool
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 
@@ -88,7 +88,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @return $this|mixed
      */
-    public function whenHas($key, callable $callback, ?callable $default = null)
+    public function whenHas(string $key, callable $callback, ?callable $default = null): mixed
     {
         if ($this->has($key)) {
             return $callback(data_get($this->all(), $key)) ?: $this;
@@ -107,7 +107,7 @@ trait InteractsWithInput
      * @param  string|array  $key
      * @return bool
      */
-    public function filled($key)
+    public function filled(array|string $key): bool
     {
         $keys = is_array($key) ? $key : func_get_args();
 
@@ -126,7 +126,7 @@ trait InteractsWithInput
      * @param  string|array  $key
      * @return bool
      */
-    public function isNotFilled($key)
+    public function isNotFilled(array|string $key): bool
     {
         $keys = is_array($key) ? $key : func_get_args();
 
@@ -145,7 +145,7 @@ trait InteractsWithInput
      * @param  string|array  $keys
      * @return bool
      */
-    public function anyFilled($keys)
+    public function anyFilled(array|string $keys): bool
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 
@@ -164,7 +164,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @return $this|mixed
      */
-    public function whenFilled($key, callable $callback, ?callable $default = null)
+    public function whenFilled(string $key, callable $callback, ?callable $default = null): mixed
     {
         if ($this->filled($key)) {
             return $callback(data_get($this->all(), $key)) ?: $this;
@@ -183,7 +183,7 @@ trait InteractsWithInput
      * @param  string|array  $key
      * @return bool
      */
-    public function missing($key)
+    public function missing(array|string $key): bool
     {
         $keys = is_array($key) ? $key : func_get_args();
 
@@ -196,7 +196,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @return bool
      */
-    protected function isEmptyString($key)
+    protected function isEmptyString(string $key): bool
     {
         $value = $this->input($key);
 
@@ -208,7 +208,7 @@ trait InteractsWithInput
      *
      * @return array
      */
-    public function keys()
+    public function keys(): array
     {
         return array_merge(array_keys($this->input()), array_keys($this->getUploadedFiles()));
     }
@@ -222,7 +222,7 @@ trait InteractsWithInput
      * @param  bool  $default
      * @return bool
      */
-    public function boolean($key = null, $default = false)
+    public function boolean(?string $key = null, bool $default = false): bool
     {
         return filter_var($this->input($key, $default), FILTER_VALIDATE_BOOLEAN);
     }
@@ -235,7 +235,7 @@ trait InteractsWithInput
      * @param  string|null  $tz
      * @return \Illuminate\Support\Carbon|null
      */
-    public function date($key, $format = null, $tz = null)
+    public function date(string $key, ?string $format = null, ?string $tz = null): ?\Illuminate\Support\Carbon
     {
         if ($this->isNotFilled($key)) {
             return null;
@@ -254,7 +254,7 @@ trait InteractsWithInput
      * @param  array|string|null  $key
      * @return \Illuminate\Support\Collection
      */
-    public function collect($key = null)
+    public function collect(array|string|null $key = null): \Illuminate\Support\Collection
     {
         return collect(is_array($key) ? $this->only($key) : $this->input($key));
     }
@@ -265,7 +265,7 @@ trait InteractsWithInput
      * @param  array|mixed  $keys
      * @return array
      */
-    public function only($keys)
+    public function only(mixed $keys): array
     {
         $results = [];
 
@@ -290,7 +290,7 @@ trait InteractsWithInput
      * @param  array|mixed  $keys
      * @return array
      */
-    public function except($keys)
+    public function except(mixed $keys): array
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 
@@ -313,7 +313,7 @@ trait InteractsWithInput
      * @param  mixed  $default  The default value if the parameter key does not exist
      * @return mixed
      */
-    public function get(string $key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
         if ($this !== $result = $this->getAttribute($key, $this)) {
             return $result;
@@ -337,7 +337,7 @@ trait InteractsWithInput
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    public function post($key = null, $default = null)
+    public function post(?string $key = null, mixed $default = null): mixed
     {
         return $this->retrieveItem('getParsedBody', $key, $default);
     }
@@ -349,7 +349,7 @@ trait InteractsWithInput
      * @param  mixed  $default
      * @return mixed
      */
-    public function input($key = null, $default = null)
+    public function input(?string $key = null, mixed $default = null): mixed
     {
         return data_get(
             $this->getInputSource() + $this->query(), $key, $default
@@ -363,7 +363,7 @@ trait InteractsWithInput
      * @param  mixed  $default
      * @return array|mixed
      */
-    public function json($key = null, $default = null)
+    public function json(?string $key = null, mixed $default = null): mixed
     {
         if (! isset($this->json)) {
             $this->json = (array) json_decode($this->getBody()->getContents(), true);
@@ -382,7 +382,7 @@ trait InteractsWithInput
      * @param  array|mixed|null  $keys
      * @return array
      */
-    public function all($keys = null)
+    public function all(mixed $keys = null): array
     {
         $input = array_replace_recursive($this->input(), $this->getUploadedFiles());
 
@@ -406,7 +406,7 @@ trait InteractsWithInput
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    public function query($key = null, $default = null)
+    public function query(?string $key = null, mixed $default = null): mixed
     {
         return $this->retrieveItem('getQueryParams', $key, $default);
     }
@@ -417,7 +417,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @return bool
      */
-    public function hasCookie($key)
+    public function hasCookie(string $key): bool
     {
         return ! is_null($this->cookie($key));
     }
@@ -429,7 +429,7 @@ trait InteractsWithInput
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    public function cookie($key = null, $default = null)
+    public function cookie(?string $key = null, mixed $default = null): mixed
     {
         return $this->retrieveItem('getCookieParams', $key, $default);
     }
@@ -441,7 +441,7 @@ trait InteractsWithInput
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    public function server($key = null, $default = null)
+    public function server(?string $key = null, mixed $default = null): mixed
     {
         return $this->retrieveItem('getServerParams', $key, $default);
     }
@@ -452,7 +452,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @return bool
      */
-    public function hasFile($key)
+    public function hasFile(string $key): bool
     {
         if (! is_array($files = $this->file($key))) {
             $files = [$files];
@@ -473,7 +473,7 @@ trait InteractsWithInput
      * @param  mixed  $file
      * @return bool
      */
-    protected function isValidFile($file)
+    protected function isValidFile(mixed $file): bool
     {
         return $file instanceof UploadedFileInterface && $file->getStream()->getMetadata('uri') !== '';
     }
@@ -485,7 +485,7 @@ trait InteractsWithInput
      * @param  mixed  $default
      * @return UploadedFileInterface|UploadedFileInterface[]|array|null
      */
-    public function file($key = null, $default = null)
+    public function file(?string $key = null, mixed $default = null): mixed
     {
         return data_get($this->getUploadedFiles(), $key, $default);
     }
@@ -498,7 +498,7 @@ trait InteractsWithInput
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    protected function retrieveItem($source, $key, $default)
+    protected function retrieveItem(string $source, ?string $key, mixed $default): mixed
     {
         if (is_null($key) && method_exists($this, $source)) {
             return $this->{$source}();
@@ -512,7 +512,7 @@ trait InteractsWithInput
      *
      * @return array
      */
-    protected function getInputSource()
+    protected function getInputSource(): array
     {
         if ($this->isJson()) {
             return $this->json();
@@ -527,7 +527,7 @@ trait InteractsWithInput
      * @param  mixed  $keys
      * @return void
      */
-    public function dd(...$keys)
+    public function dd(mixed ...$keys): never
     {
         $this->dump(...$keys);
 
@@ -540,7 +540,7 @@ trait InteractsWithInput
      * @param  mixed  $keys
      * @return $this
      */
-    public function dump($keys = [])
+    public function dump(mixed $keys = []): static
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 

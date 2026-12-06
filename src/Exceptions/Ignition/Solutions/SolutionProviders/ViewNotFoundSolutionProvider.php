@@ -15,8 +15,9 @@ use Throwable;
 
 class ViewNotFoundSolutionProvider implements HasSolutionsForThrowable
 {
-    protected const REGEX = '/View \[(.*)\] not found/m';
+    protected const string REGEX = '/View \[(.*)\] not found/m';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof InvalidArgumentException && ! $throwable instanceof ViewException) {
@@ -26,6 +27,7 @@ class ViewNotFoundSolutionProvider implements HasSolutionsForThrowable
         return (bool) preg_match(self::REGEX, $throwable->getMessage(), $matches);
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         preg_match(self::REGEX, $throwable->getMessage(), $matches);

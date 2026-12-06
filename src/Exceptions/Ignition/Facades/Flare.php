@@ -14,6 +14,7 @@ use Mini\Framework\Exceptions\Ignition\Support\SentReports;
  */
 class Flare extends Facade
 {
+    #[\Override]
     protected static function getFacadeAccessor()
     {
         return \Spatie\FlareClient\Flare::class;

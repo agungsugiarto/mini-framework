@@ -15,8 +15,9 @@ use Throwable;
 
 class UnknownValidationSolutionProvider implements HasSolutionsForThrowable
 {
-    protected const REGEX = '/Illuminate\\\\Validation\\\\Validator::(?P<method>validate(?!(Attribute|UsingCustomRule))[A-Z][a-zA-Z]+)/m';
+    protected const string REGEX = '/Illuminate\\\\Validation\\\\Validator::(?P<method>validate(?!(Attribute|UsingCustomRule))[A-Z][a-zA-Z]+)/m';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof BadMethodCallException) {
@@ -26,6 +27,7 @@ class UnknownValidationSolutionProvider implements HasSolutionsForThrowable
         return ! is_null($this->getMethodFromExceptionMessage($throwable->getMessage()));
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [

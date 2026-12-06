@@ -9,6 +9,7 @@ use Spatie\Ignition\Contracts\SolutionProviderRepository;
 
 class ExecuteSolutionRequest extends FormRequest
 {
+    #[\Override]
     public function rules(): array
     {
         return [

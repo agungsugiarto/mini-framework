@@ -13,6 +13,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
      *
      * @return void
      */
+    #[\Override]
     public function register()
     {
         $this->registerPresenceVerifier();
@@ -57,6 +58,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
      *
      * @return array
      */
+    #[\Override]
     public function provides()
     {
         return [

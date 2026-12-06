@@ -49,70 +49,70 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @var bool
      */
-    protected static $aliasesRegistered = false;
+    protected static bool $aliasesRegistered = false;
 
     /**
      * The base path of the application installation.
      *
      * @var string
      */
-    protected $basePath;
+    protected ?string $basePath;
 
     /**
      * All of the loaded configuration files.
      *
      * @var array
      */
-    protected $loadedConfigurations = [];
+    protected array $loadedConfigurations = [];
 
     /**
      * Indicates if the application has "booted".
      *
      * @var bool
      */
-    protected $booted = false;
+    protected bool $booted = false;
 
     /**
      * The loaded service providers.
      *
      * @var array
      */
-    protected $loadedProviders = [];
+    protected array $loadedProviders = [];
 
     /**
      * The service binding methods that have been executed.
      *
      * @var array
      */
-    protected $ranServiceBinders = [];
+    protected array $ranServiceBinders = [];
 
     /**
      * The custom storage path defined by the developer.
      *
      * @var string
      */
-    protected $storagePath;
+    protected ?string $storagePath = null;
 
     /**
      * The application namespace.
      *
      * @var string
      */
-    protected $namespace;
+    protected ?string $namespace = null;
 
     /**
      * The Router instance.
      *
-     * @var Router
+     * @var Router|null
      */
-    public $router;
+    public ?Router $router = null;
 
     /**
      * The array of terminating callbacks.
      *
      * @var callable[]
      */
-    protected $terminatingCallbacks = [];
+    protected array $terminatingCallbacks = [];
 
     /**
      * Create a new Mini application instance.
@@ -120,7 +120,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string|null  $basePath
      * @return void
      */
-    public function __construct($basePath = null)
+    public function __construct(?string $basePath = null)
     {
         $this->basePath = $basePath;
 
@@ -134,7 +134,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function bootstrapContainer()
+    protected function bootstrapContainer(): void
     {
         static::setInstance($this);
 
@@ -153,7 +153,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    public function bootstrapRouter()
+    public function bootstrapRouter(): void
     {
         $this->router = new Router($this);
     }
@@ -163,9 +163,9 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return string
      */
-    public function version()
+    public function version(): string
     {
-        return 'PHP Mini Framework (v3.x) (Illuminate Components ^11.0)';
+        return 'PHP Mini Framework (v4.x) (Illuminate Components ^13.0)';
     }
 
     /**
@@ -173,7 +173,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function isDownForMaintenance()
+    public function isDownForMaintenance(): bool
     {
         return false;
     }
@@ -184,7 +184,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  mixed
      * @return string
      */
-    public function environment()
+    public function environment(): string|bool
     {
         $env = env('APP_ENV', config('app.env', 'production'));
 
@@ -208,7 +208,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function isLocal()
+    public function isLocal(): bool
     {
         return $this->environment() === 'local';
     }
@@ -218,7 +218,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function isProduction()
+    public function isProduction(): bool
     {
         return $this->environment() === 'production';
     }
@@ -228,7 +228,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function providerIsLoaded(string $provider)
+    public function providerIsLoaded(string $provider): bool
     {
         return isset($this->loadedProviders[$provider]);
     }
@@ -239,7 +239,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  ServiceProvider|string  $provider
      * @return void
      */
-    public function register($provider)
+    public function register($provider): void
     {
         if (! $provider instanceof ServiceProvider) {
             $provider = new $provider($this);
@@ -266,7 +266,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $provider
      * @return void
      */
-    public function registerDeferredProvider($provider)
+    public function registerDeferredProvider($provider): void
     {
         $this->register($provider);
     }
@@ -274,7 +274,7 @@ class Application extends Container implements RequestHandlerInterface
     /**
      * Boots the registered providers.
      */
-    public function boot()
+    public function boot(): void
     {
         if ($this->booted) {
             return;
@@ -292,11 +292,13 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return mixed
      */
-    protected function bootProvider(ServiceProvider $provider)
+    protected function bootProvider(ServiceProvider $provider): mixed
     {
         if (method_exists($provider, 'boot')) {
             return $this->call([$provider, 'boot']);
         }
+
+        return null;
     }
 
     /**
@@ -305,7 +307,8 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $abstract
      * @return mixed
      */
-    public function make($abstract, array $parameters = [])
+    #[\Override]
+    public function make($abstract, array $parameters = []): mixed
     {
         $abstract = $this->getAlias($abstract);
 
@@ -325,7 +328,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerBroadcastingBindings()
+    protected function registerBroadcastingBindings(): void
     {
         $this->singleton(Factory::class, function () {
             return $this->loadComponent('broadcasting', BroadcastServiceProvider::class, Factory::class);
@@ -341,7 +344,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerBusBindings()
+    protected function registerBusBindings(): void
     {
         $this->singleton(Dispatcher::class, function () {
             $this->register(BusServiceProvider::class);
@@ -355,7 +358,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerCacheBindings()
+    protected function registerCacheBindings(): void
     {
         $this->singleton('cache', function () {
             return $this->loadComponent('cache', CacheServiceProvider::class);
@@ -370,7 +373,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerComposerBindings()
+    protected function registerComposerBindings(): void
     {
         $this->singleton('composer', function ($app) {
             return new Composer($app->make('files'), $this->basePath());
@@ -382,7 +385,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerConfigBindings()
+    protected function registerConfigBindings(): void
     {
         $this->singleton('config', function () {
             return new ConfigRepository;
@@ -394,7 +397,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerDatabaseBindings()
+    protected function registerDatabaseBindings(): void
     {
         $this->singleton('db', function () {
             $this->configure('app');
@@ -413,7 +416,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerEncrypterBindings()
+    protected function registerEncrypterBindings(): void
     {
         $this->singleton('encrypter', function () {
             return $this->loadComponent('app', EncryptionServiceProvider::class, 'encrypter');
@@ -425,7 +428,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerEventBindings()
+    protected function registerEventBindings(): void
     {
         $this->singleton('events', function () {
             $this->register(EventServiceProvider::class);
@@ -439,7 +442,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerFilesBindings()
+    protected function registerFilesBindings(): void
     {
         $this->singleton('files', function () {
             return new Filesystem;
@@ -451,7 +454,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerFilesystemBindings()
+    protected function registerFilesystemBindings(): void
     {
         $this->singleton('filesystem', function () {
             return $this->loadComponent('filesystems', FilesystemServiceProvider::class, 'filesystem');
@@ -469,7 +472,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerHashBindings()
+    protected function registerHashBindings(): void
     {
         $this->singleton('hash', function () {
             $this->register(HashServiceProvider::class);
@@ -483,7 +486,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerLogBindings()
+    protected function registerLogBindings(): void
     {
         $this->singleton(LoggerInterface::class, function () {
             $this->configure('logging');
@@ -497,7 +500,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerQueueBindings()
+    protected function registerQueueBindings(): void
     {
         $this->singleton('queue', function () {
             return $this->loadComponent('queue', QueueServiceProvider::class, 'queue');
@@ -512,7 +515,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerRouterBindings()
+    protected function registerRouterBindings(): void
     {
         $this->singleton('router', function () {
             return $this->router;
@@ -524,7 +527,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerSessionBindings()
+    protected function registerSessionBindings(): void
     {
         $this->configure('session');
 
@@ -551,7 +554,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerTranslationBindings()
+    protected function registerTranslationBindings(): void
     {
         $this->singleton('translator', function () {
             $this->configure('app');
@@ -569,7 +572,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return string
      */
-    protected function getLanguagePath()
+    protected function getLanguagePath(): string
     {
         if (is_dir($langPath = $this->basePath().'/resources/lang')) {
             return $langPath;
@@ -583,7 +586,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerUrlGeneratorBindings()
+    protected function registerUrlGeneratorBindings(): void
     {
         $this->singleton('url', function () {
             return new Routing\UrlGenerator($this);
@@ -595,7 +598,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerValidatorBindings()
+    protected function registerValidatorBindings(): void
     {
         $this->singleton('validator', function () {
             $this->register(ValidationServiceProvider::class);
@@ -609,7 +612,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerViewBindings()
+    protected function registerViewBindings(): void
     {
         $this->singleton('view', function () {
             return $this->loadComponent('view', ViewServiceProvider::class);
@@ -621,11 +624,10 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerCorsServiceBindings()
+    protected function registerCorsServiceBindings(): void
     {
-        $this->singleton(CorsService::class, function () {
-            return $this->loadComponent('cors', CorsServiceProvider::class, CorsService::class);
-        });
+        $this->configure('cors');
+        $this->register(CorsServiceProvider::class);
     }
 
     /**
@@ -636,7 +638,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string|null  $return
      * @return mixed
      */
-    public function loadComponent($config, $providers, $return = null)
+    public function loadComponent(string $config, array|string $providers, ?string $return = null): mixed
     {
         $this->configure($config);
 
@@ -653,7 +655,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $name
      * @return void
      */
-    public function configure($name)
+    public function configure(string $name): void
     {
         if (isset($this->loadedConfigurations[$name])) {
             return;
@@ -676,7 +678,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string|null  $name
      * @return string
      */
-    public function getConfigurationPath($name = null)
+    public function getConfigurationPath(?string $name = null): ?string
     {
         if (! $name) {
             $appConfigDir = $this->basePath('config').'/';
@@ -704,7 +706,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  array  $userAliases
      * @return void
      */
-    public function withFacades($aliases = true, $userAliases = [])
+    public function withFacades(bool $aliases = true, array $userAliases = []): void
     {
         Facade::setFacadeApplication($this);
 
@@ -719,7 +721,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  array  $userAliases
      * @return void
      */
-    public function withAliases($userAliases = [])
+    public function withAliases(array $userAliases = []): void
     {
         $defaults = [
             \Illuminate\Support\Facades\Cache::class => 'Cache',
@@ -751,7 +753,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    public function withEloquent()
+    public function withEloquent(): void
     {
         $this->make('db');
     }
@@ -761,7 +763,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return string
      */
-    public function path()
+    public function path(): string
     {
         return $this->basePath.DIRECTORY_SEPARATOR.'app';
     }
@@ -772,7 +774,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $path
      * @return string
      */
-    public function basePath($path = '')
+    public function basePath(string $path = ''): string
     {
         if (isset($this->basePath)) {
             return $this->basePath.($path ? '/'.$path : $path);
@@ -793,7 +795,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $path
      * @return string
      */
-    public function configPath($path = '')
+    public function configPath(string $path = ''): string
     {
         return $this->basePath.DIRECTORY_SEPARATOR.'config'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
@@ -804,7 +806,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $path
      * @return string
      */
-    public function databasePath($path = '')
+    public function databasePath(string $path = ''): string
     {
         return $this->basePath.DIRECTORY_SEPARATOR.'database'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
@@ -815,7 +817,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $path
      * @return string
      */
-    public function langPath($path = '')
+    public function langPath(string $path = ''): string
     {
         return $this->getLanguagePath().($path != '' ? DIRECTORY_SEPARATOR.$path : '');
     }
@@ -826,7 +828,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string|null  $path
      * @return string
      */
-    public function storagePath($path = '')
+    public function storagePath(?string $path = ''): string
     {
         return ($this->storagePath ?: $this->basePath.DIRECTORY_SEPARATOR.'storage').($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
@@ -837,7 +839,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $path
      * @return $this
      */
-    public function useStoragePath($path)
+    public function useStoragePath(string $path): static
     {
         $this->storagePath = $path;
 
@@ -852,7 +854,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string|null  $path
      * @return string
      */
-    public function resourcePath($path = '')
+    public function resourcePath(string $path = ''): string
     {
         return $this->basePath.DIRECTORY_SEPARATOR.'resources'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
@@ -862,7 +864,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function eventsAreCached()
+    public function eventsAreCached(): bool
     {
         return false;
     }
@@ -872,7 +874,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function runningInConsole()
+    public function runningInConsole(): bool
     {
         return \PHP_SAPI === 'cli' || \PHP_SAPI === 'phpdbg';
     }
@@ -882,7 +884,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return bool
      */
-    public function runningUnitTests()
+    public function runningUnitTests(): bool
     {
         return $this->environment() === 'testing';
     }
@@ -893,7 +895,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  bool  $aliases
      * @return void
      */
-    public function prepareForConsoleCommand($aliases = true)
+    public function prepareForConsoleCommand(bool $aliases = true): void
     {
         $this->withFacades($aliases);
 
@@ -913,7 +915,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @throws RuntimeException
      */
-    public function getNamespace()
+    public function getNamespace(): string
     {
         if (! is_null($this->namespace)) {
             return $this->namespace;
@@ -937,7 +939,8 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    public function flush()
+    #[\Override]
+    public function flush(): void
     {
         parent::flush();
 
@@ -963,7 +966,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return string
      */
-    public function getLocale()
+    public function getLocale(): string
     {
         return $this['config']->get('app.locale');
     }
@@ -973,7 +976,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return string
      */
-    public function getFallbackLocale()
+    public function getFallbackLocale(): string
     {
         return $this['config']->get('app.fallback_locale');
     }
@@ -984,7 +987,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $locale
      * @return void
      */
-    public function setLocale($locale)
+    public function setLocale(string $locale): void
     {
         $this['config']->set('app.locale', $locale);
         $this['translator']->setLocale($locale);
@@ -996,7 +999,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  string  $locale
      * @return bool
      */
-    public function isLocale($locale)
+    public function isLocale(string $locale): bool
     {
         return $this->getLocale() == $locale;
     }
@@ -1007,7 +1010,7 @@ class Application extends Container implements RequestHandlerInterface
      * @param  callable|string  $callback
      * @return $this
      */
-    public function terminating($callback)
+    public function terminating(callable|string $callback): static
     {
         $this->terminatingCallbacks[] = $callback;
 
@@ -1019,7 +1022,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    public function terminate()
+    public function terminate(): void
     {
         $index = 0;
 
@@ -1035,7 +1038,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @return void
      */
-    protected function registerContainerAliases()
+    protected function registerContainerAliases(): void
     {
         $this->aliases = [
             \Illuminate\Contracts\Foundation\Application::class => 'app',
@@ -1075,7 +1078,7 @@ class Application extends Container implements RequestHandlerInterface
      *
      * @var array
      */
-    public $availableBindings = [
+    public array $availableBindings = [
         Broadcaster::class => 'registerBroadcastingBindings',
         Factory::class => 'registerBroadcastingBindings',
         Dispatcher::class => 'registerBusBindings',
@@ -1086,7 +1089,6 @@ class Application extends Container implements RequestHandlerInterface
         'composer' => 'registerComposerBindings',
         'config' => 'registerConfigBindings',
         'db' => 'registerDatabaseBindings',
-        \Illuminate\Database\Eloquent\Factory::class => 'registerDatabaseBindings',
         'filesystem' => 'registerFilesystemBindings',
         'filesystem.cloud' => 'registerFilesystemBindings',
         'filesystem.disk' => 'registerFilesystemBindings',

@@ -14,16 +14,19 @@ class LivewireDiscoverSolution implements RunnableSolution
         $this->customTitle = $customTitle;
     }
 
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return $this->customTitle;
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         return 'You might have forgotten to discover your Livewire components.';
     }
 
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [
@@ -31,21 +34,25 @@ class LivewireDiscoverSolution implements RunnableSolution
         ];
     }
 
+    #[\Override]
     public function getRunParameters(): array
     {
         return [];
     }
 
+    #[\Override]
     public function getSolutionActionDescription(): string
     {
         return 'You can discover your Livewire components using `php artisan livewire:discover`.';
     }
 
+    #[\Override]
     public function getRunButtonText(): string
     {
         return 'Run livewire:discover';
     }
 
+    #[\Override]
     public function run(array $parameters = []): void
     {
         app(LivewireComponentsFinder::class)->build();

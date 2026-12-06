@@ -12,7 +12,7 @@ class HttpResponseException extends RuntimeException
      *
      * @var Response
      */
-    protected $response;
+    protected Response $response;
 
     /**
      * Create a new HTTP response exception instance.

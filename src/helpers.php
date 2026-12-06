@@ -466,10 +466,10 @@ if (! function_exists('invade')) {
         return new class($object)
         {
             /** @var object */
-            public $object;
+            public object $object;
 
             /** @var ReflectionClass */
-            public $reflected;
+            public ReflectionClass $reflected;
 
             public function __construct(object $object)
             {

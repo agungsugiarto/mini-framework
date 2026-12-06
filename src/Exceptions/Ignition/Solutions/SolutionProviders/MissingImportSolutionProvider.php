@@ -13,6 +13,7 @@ class MissingImportSolutionProvider implements HasSolutionsForThrowable
 
     protected ComposerClassMap $composerClassMap;
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         $pattern = '/Class \'([^\s]+)\' not found/m';
@@ -33,6 +34,7 @@ class MissingImportSolutionProvider implements HasSolutionsForThrowable
     /**
      * @return array<int, SuggestImportSolution>
      */
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         if (is_null($this->foundClass)) {

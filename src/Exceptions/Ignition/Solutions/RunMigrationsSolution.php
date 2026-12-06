@@ -14,16 +14,19 @@ class RunMigrationsSolution implements RunnableSolution
         $this->customTitle = $customTitle;
     }
 
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return $this->customTitle;
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         return 'You might have forgotten to run your database migrations.';
     }
 
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [
@@ -31,21 +34,25 @@ class RunMigrationsSolution implements RunnableSolution
         ];
     }
 
+    #[\Override]
     public function getRunParameters(): array
     {
         return [];
     }
 
+    #[\Override]
     public function getSolutionActionDescription(): string
     {
         return 'You can try to run your migrations using `php artisan migrate`.';
     }
 
+    #[\Override]
     public function getRunButtonText(): string
     {
         return 'Run migrations';
     }
 
+    #[\Override]
     public function run(array $parameters = []): void
     {
         Artisan::call('migrate');

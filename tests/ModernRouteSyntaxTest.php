@@ -4,6 +4,7 @@ namespace Tests\Routing;
 
 use Mini\Framework\Application;
 use Mini\Framework\Testing\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Test class to verify modern route syntax functionality
@@ -20,7 +21,7 @@ class ModernRouteSyntaxTest extends TestCase
         return new Application;
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_basic_array_syntax()
     {
         $app = new Application;
@@ -34,7 +35,7 @@ class ModernRouteSyntaxTest extends TestCase
         $this->assertEquals(TestController::class.'@index', $routes['GET/users']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_array_syntax_with_middleware()
     {
         $app = new Application;
@@ -52,7 +53,7 @@ class ModernRouteSyntaxTest extends TestCase
         $this->assertEquals(['auth', 'admin'], $routes['GET/admin']['action']['middleware']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_array_syntax_with_named_routes()
     {
         $app = new Application;
@@ -71,7 +72,7 @@ class ModernRouteSyntaxTest extends TestCase
         $this->assertEquals('/dashboard', $namedRoutes['dashboard']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_array_syntax_in_route_groups()
     {
         $app = new Application;
@@ -91,7 +92,7 @@ class ModernRouteSyntaxTest extends TestCase
         $this->assertEquals(['api'], $routes['GET/api/v1/users']['action']['middleware']);
     }
 
-    /** @test */
+    #[Test]
     public function it_maintains_backward_compatibility_with_string_syntax()
     {
         $app = new Application;
@@ -105,7 +106,7 @@ class ModernRouteSyntaxTest extends TestCase
         $this->assertEquals('TestController@index', $routes['GET/old-style']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_invokable_controllers_with_array_syntax()
     {
         $app = new Application;

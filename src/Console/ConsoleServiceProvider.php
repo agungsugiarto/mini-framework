@@ -42,7 +42,7 @@ class ConsoleServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $commands = [
+    protected array $commands = [
         'CacheClear' => 'command.cache.clear',
         'CacheForget' => 'command.cache.forget',
         'KeyGenerate' => 'command.key.generate',
@@ -75,7 +75,7 @@ class ConsoleServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $devCommands = [
+    protected array $devCommands = [
         'CacheTable' => 'command.cache.table',
         'MigrateMake' => 'command.migrate.make',
         'QueueFailedTable' => 'command.queue.failed-table',
@@ -89,6 +89,7 @@ class ConsoleServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    #[\Override]
     public function register()
     {
         $this->registerCommands(array_merge(
@@ -494,6 +495,7 @@ class ConsoleServiceProvider extends ServiceProvider
      *
      * @return array
      */
+    #[\Override]
     public function provides()
     {
         return array_merge(array_values($this->commands), array_values($this->devCommands));

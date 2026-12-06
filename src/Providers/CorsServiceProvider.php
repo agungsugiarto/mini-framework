@@ -10,10 +10,9 @@ class CorsServiceProvider extends ServiceProvider
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function register()
     {
-        $this->app->singleton(CorsService::class, function () {
-            return new CorsService($this->app['config']->get('cors'));
-        });
+        $this->app->alias(CorsService::class, 'cors');
     }
 }

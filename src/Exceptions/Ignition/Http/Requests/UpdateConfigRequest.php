@@ -7,6 +7,7 @@ use Mini\Framework\Http\FormRequest;
 
 class UpdateConfigRequest extends FormRequest
 {
+    #[\Override]
     public function rules(): array
     {
         return [

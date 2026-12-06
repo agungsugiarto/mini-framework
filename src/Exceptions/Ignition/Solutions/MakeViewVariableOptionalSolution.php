@@ -19,16 +19,19 @@ class MakeViewVariableOptionalSolution implements RunnableSolution
         $this->viewFile = $viewFile;
     }
 
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return "$$this->variableName is undefined";
     }
 
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [];
     }
 
+    #[\Override]
     public function getSolutionActionDescription(): string
     {
         $output = [
@@ -39,16 +42,19 @@ class MakeViewVariableOptionalSolution implements RunnableSolution
         return implode(PHP_EOL, $output);
     }
 
+    #[\Override]
     public function getRunButtonText(): string
     {
         return 'Make variable optional';
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         return '';
     }
 
+    #[\Override]
     public function getRunParameters(): array
     {
         return [
@@ -68,6 +74,7 @@ class MakeViewVariableOptionalSolution implements RunnableSolution
     /**
      * @param  array<string, string>  $parameters
      */
+    #[\Override]
     public function run(array $parameters = []): void
     {
         $output = $this->makeOptional($parameters);

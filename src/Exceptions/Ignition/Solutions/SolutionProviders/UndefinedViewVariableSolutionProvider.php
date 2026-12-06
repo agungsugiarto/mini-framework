@@ -16,6 +16,7 @@ class UndefinedViewVariableSolutionProvider implements HasSolutionsForThrowable
 
     protected string $viewFile;
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof ViewException) {
@@ -25,6 +26,7 @@ class UndefinedViewVariableSolutionProvider implements HasSolutionsForThrowable
         return $this->getNameAndView($throwable) !== null;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         $solutions = [];

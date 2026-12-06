@@ -18,6 +18,7 @@ class IgnitionWhoopsHandler extends Handler
         $this->errorPageHandler = $errorPageHandler;
     }
 
+    #[\Override]
     public function handle(): ?int
     {
         try {
@@ -40,6 +41,7 @@ class IgnitionWhoopsHandler extends Handler
     }
 
     /** @param Throwable $exception */
+    #[\Override]
     public function setException($exception): void
     {
         $this->exception = $exception;

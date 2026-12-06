@@ -5,6 +5,7 @@ namespace Mini\Framework\Routing;
 use Closure as BaseClosure;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Pipeline\Pipeline as BasePipeline;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 
@@ -20,7 +21,8 @@ class Pipeline extends BasePipeline
      *
      * @return BaseClosure
      */
-    protected function carry()
+    #[\Override]
+    protected function carry(): BaseClosure
     {
         return function ($stack, $pipe) {
             return function ($passable) use ($stack, $pipe) {
@@ -40,7 +42,8 @@ class Pipeline extends BasePipeline
      *
      * @return BaseClosure
      */
-    protected function prepareDestination(BaseClosure $destination)
+    #[\Override]
+    protected function prepareDestination(BaseClosure $destination): BaseClosure
     {
         return function ($passable) use ($destination) {
             try {
@@ -57,7 +60,8 @@ class Pipeline extends BasePipeline
      * @param  mixed  $passable
      * @return mixed
      */
-    protected function handleException($passable, Throwable $e)
+    #[\Override]
+    protected function handleException(mixed $passable, Throwable $e): ResponseInterface
     {
         if (! $this->container->bound(ExceptionHandler::class) || ! $passable instanceof ServerRequestInterface) {
             throw $e;

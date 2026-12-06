@@ -13,7 +13,7 @@ class MiddlewareTransformer
     /**
      * Create a new middleware transformer instance.
      */
-    public function __construct(protected Container $container) {}
+    public function __construct(protected readonly Container $container) {}
 
     /**
      * Transform middleware to work with Laravel Pipeline using PSR-15 pattern.

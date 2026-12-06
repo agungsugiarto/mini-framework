@@ -225,7 +225,7 @@ Core libraries used:
 ## Installation and Usage
 
 ### System Requirements
-- PHP 8.1 or higher
+- PHP 8.3 or higher
 - Composer for dependency management
 
 ### Installation Methods

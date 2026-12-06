@@ -8,6 +8,7 @@ use Spatie\FlareClient\Report;
 
 class AddExceptionInformation implements FlareMiddleware
 {
+    #[\Override]
     public function handle(Report $report, $next)
     {
         $throwable = $report->getThrowable();

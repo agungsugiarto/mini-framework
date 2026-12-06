@@ -10,11 +10,13 @@ use Throwable;
 
 class UndefinedLivewirePropertySolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         return $throwable instanceof PropertyNotFoundException;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         ['variable' => $variable, 'component' => $component] = $this->getMethodAndComponent($throwable);

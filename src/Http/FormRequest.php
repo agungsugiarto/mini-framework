@@ -9,14 +9,10 @@ abstract class FormRequest
 {
     use ProvidesConvenienceMethods;
 
-    /** @var ServerRequestInterface */
-    public $request;
+    protected array $validate;
 
-    protected $validate;
-
-    public function __construct(ServerRequestInterface $request)
+    public function __construct(public ServerRequestInterface $request)
     {
-        $this->request = $request;
         $this->validate = $this->validate($request, $this->rules());
     }
 
@@ -25,7 +21,7 @@ abstract class FormRequest
      *
      * @return array<string, mixed>
      */
-    abstract public function rules();
+    abstract public function rules(): array;
 
     /**
      * Get the validated data from the request.
@@ -34,12 +30,12 @@ abstract class FormRequest
      * @param  mixed  $default
      * @return mixed
      */
-    public function validated($key = null, $default = null)
+    public function validated(mixed $key = null, mixed $default = null): mixed
     {
         return data_get($this->validate, $key, $default);
     }
 
-    public function __call($name, $arguments)
+    public function __call(string $name, array $arguments): mixed
     {
         return $this->request->{$name}(...$arguments);
     }

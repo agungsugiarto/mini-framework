@@ -6,11 +6,13 @@ use Spatie\Ignition\Contracts\Solution;
 
 class SuggestUsingCorrectDbNameSolution implements Solution
 {
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return 'Database name seems incorrect';
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         $defaultDatabaseName = env('DB_DATABASE');
@@ -19,6 +21,7 @@ class SuggestUsingCorrectDbNameSolution implements Solution
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [

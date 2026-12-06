@@ -2,28 +2,18 @@
 
 namespace Mini\Framework\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
 
+#[Signature('key:generate
+                    {--show : Display the key instead of modifying files}
+                    {--force : Force the operation to run when in production}')]
+#[Description('Set the application key')]
 class KeyGenerateCommand extends Command
 {
     use ConfirmableTrait;
-
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'key:generate
-                    {--show : Display the key instead of modifying files}
-                    {--force : Force the operation to run when in production}';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Set the application key';
 
     /**
      * Execute the console command.
@@ -68,7 +58,7 @@ class KeyGenerateCommand extends Command
      * @param  string  $key
      * @return bool
      */
-    protected function setKeyInEnvironmentFile($key)
+    protected function setKeyInEnvironmentFile(#[\SensitiveParameter] string $key): bool
     {
         $currentKey = $this->laravel['config']['app.key'] ?: env('APP_KEY');
 
@@ -87,10 +77,10 @@ class KeyGenerateCommand extends Command
      * @param  string  $key
      * @return void
      */
-    protected function writeNewEnvironmentFileWith($key)
+    protected function writeNewEnvironmentFileWith(#[\SensitiveParameter] string $key): void
     {
         file_put_contents($this->laravel->basePath('.env'), preg_replace(
-            $this->keyReplacementPattern($key),
+            $this->keyReplacementPattern(),
             'APP_KEY='.$key,
             file_get_contents($this->laravel->basePath('.env'))
         ));
@@ -101,7 +91,7 @@ class KeyGenerateCommand extends Command
      *
      * @return string
      */
-    protected function keyReplacementPattern()
+    protected function keyReplacementPattern(): string
     {
         $currentKey = $this->laravel['config']['app.key'] ?: env('APP_KEY');
         $escaped = preg_quote('='.$currentKey, '/');

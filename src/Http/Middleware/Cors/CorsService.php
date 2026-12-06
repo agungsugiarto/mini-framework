@@ -2,6 +2,8 @@
 
 namespace Mini\Framework\Http\Middleware\Cors;
 
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Singleton;
 use Laminas\Diactoros\ResponseFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -24,6 +26,7 @@ use Psr\Http\Message\ServerRequestInterface;
  *  'max_age'?: int|bool|null
  * }
  */
+#[Singleton]
 class CorsService
 {
     /** @var string[] */
@@ -51,7 +54,7 @@ class CorsService
 
     private bool $allowAllHeaders = false;
 
-    public function __construct(array $options = [])
+    public function __construct(#[Config('cors', [])] array $options = [])
     {
         if ($options) {
             $this->setOptions($options);
@@ -88,8 +91,8 @@ class CorsService
     private function normalizeOptions(): void
     {
         // Normalize case
-        $this->allowedHeaders = array_map('strtolower', $this->allowedHeaders);
-        $this->allowedMethods = array_map('strtoupper', $this->allowedMethods);
+        $this->allowedHeaders = array_map(strtolower(...), $this->allowedHeaders);
+        $this->allowedMethods = array_map(strtoupper(...), $this->allowedMethods);
 
         // Normalize ['*'] to true
         $this->allowAllOrigins = in_array('*', $this->allowedOrigins);
@@ -114,7 +117,7 @@ class CorsService
      * @param  string  $pattern
      * @return string
      */
-    private function convertWildcardToPattern($pattern)
+    private function convertWildcardToPattern(string $pattern): string
     {
         $pattern = preg_quote($pattern, '#');
 

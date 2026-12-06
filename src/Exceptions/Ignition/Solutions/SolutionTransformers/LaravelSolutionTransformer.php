@@ -10,6 +10,7 @@ use Throwable;
 class LaravelSolutionTransformer extends SolutionTransformer
 {
     /** @return array<string|mixed> */
+    #[\Override]
     public function toArray(): array
     {
         $baseProperties = parent::toArray();

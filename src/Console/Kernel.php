@@ -30,35 +30,35 @@ class Kernel implements KernelContract
      *
      * @var Application
      */
-    protected $app;
+    protected Application $app;
 
     /**
      * The Symfony event dispatcher implementation.
      *
      * @var EventDispatcherInterface|null
      */
-    protected $symfonyDispatcher;
+    protected ?EventDispatcherInterface $symfonyDispatcher = null;
 
     /**
      * The Artisan application instance.
      *
      * @var Artisan
      */
-    protected $artisan;
+    protected ?Artisan $artisan = null;
 
     /**
      * Indicates if facade aliases are enabled for the console.
      *
      * @var bool
      */
-    protected $aliases = true;
+    protected bool $aliases = true;
 
     /**
      * The Artisan commands provided by the application.
      *
      * @var array
      */
-    protected $commands = [];
+    protected array $commands = [];
 
     /**
      * Create a new console kernel instance.
@@ -154,6 +154,7 @@ class Kernel implements KernelContract
      * @param  OutputInterface  $output
      * @return int
      */
+    #[\Override]
     public function handle($input, $output = null)
     {
         try {
@@ -178,6 +179,7 @@ class Kernel implements KernelContract
      *
      * @return void
      */
+    #[\Override]
     public function bootstrap()
     {
         //
@@ -190,6 +192,7 @@ class Kernel implements KernelContract
      * @param  int  $status
      * @return void
      */
+    #[\Override]
     public function terminate($input, $status)
     {
         $this->app->terminate();
@@ -211,6 +214,7 @@ class Kernel implements KernelContract
      * @param  string  $command
      * @return int
      */
+    #[\Override]
     public function call($command, array $parameters = [], $outputBuffer = null)
     {
         return $this->getArtisan()->call($command, $parameters, $outputBuffer);
@@ -222,6 +226,7 @@ class Kernel implements KernelContract
      * @param  string  $command
      * @return void
      */
+    #[\Override]
     public function queue($command, array $parameters = [])
     {
         throw new RuntimeException('Queueing Artisan commands is not supported by Lumen.');
@@ -232,6 +237,7 @@ class Kernel implements KernelContract
      *
      * @return array
      */
+    #[\Override]
     public function all()
     {
         return $this->getArtisan()->all();
@@ -242,6 +248,7 @@ class Kernel implements KernelContract
      *
      * @return string
      */
+    #[\Override]
     public function output()
     {
         return $this->getArtisan()->output();

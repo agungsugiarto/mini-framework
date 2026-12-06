@@ -9,6 +9,7 @@ class Factory extends BaseFactory
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     protected function resolve(array $data, array $rules, array $messages, array $customAttributes)
     {
         if (is_null($this->resolver)) {

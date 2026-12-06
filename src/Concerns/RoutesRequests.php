@@ -42,35 +42,35 @@ trait RoutesRequests
      *
      * @var array
      */
-    protected $middleware = [];
+    protected array $middleware = [];
 
     /**
      * All of the route specific middleware short-hands.
      *
      * @var array
      */
-    protected $routeMiddleware = [];
+    protected array $routeMiddleware = [];
 
     /**
      * The current route being dispatched.
      *
      * @var array
      */
-    protected $currentRoute;
+    protected ?array $currentRoute = null;
 
     /**
      * The FastRoute dispatcher.
      *
      * @var Dispatcher
      */
-    protected $dispatcher;
+    protected ?Dispatcher $dispatcher = null;
 
     /**
      * The middleware transformer instance.
      *
      * @var MiddlewareTransformer
      */
-    protected $middlewareTransformer;
+    protected ?MiddlewareTransformer $middlewareTransformer = null;
 
     /**
      * Add new middleware to the application.
@@ -78,7 +78,7 @@ trait RoutesRequests
      * @param  Closure|array  $middleware
      * @return $this
      */
-    public function middleware($middleware)
+    public function middleware(mixed $middleware): static
     {
         if (! is_array($middleware)) {
             $middleware = [$middleware];
@@ -94,7 +94,7 @@ trait RoutesRequests
      *
      * @return $this
      */
-    public function routeMiddleware(array $middleware)
+    public function routeMiddleware(array $middleware): static
     {
         $this->routeMiddleware = array_merge($this->routeMiddleware, $middleware);
 
@@ -106,7 +106,7 @@ trait RoutesRequests
      *
      * @return void
      */
-    public function run(?ServerRequestInterface $request = null)
+    public function run(?ServerRequestInterface $request = null): void
     {
         $request ??= ServerRequestFactory::fromGlobals();
 
@@ -125,7 +125,7 @@ trait RoutesRequests
      * @param  mixed  $response
      * @return void
      */
-    protected function callTerminableMiddleware($response)
+    protected function callTerminableMiddleware(mixed $response): void
     {
         if ($this->shouldSkipMiddleware()) {
             return;
@@ -149,6 +149,7 @@ trait RoutesRequests
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
         [$method, $pathInfo] = $this->parseIncomingRequest($request);
@@ -179,7 +180,7 @@ trait RoutesRequests
      *
      * @return array
      */
-    protected function parseIncomingRequest(ServerRequestInterface $request)
+    protected function parseIncomingRequest(ServerRequestInterface $request): array
     {
         $this->instance(RequestInterface::class, $request);
         $this->instance(ServerRequestInterface::class, $request);
@@ -193,7 +194,7 @@ trait RoutesRequests
      *
      * @return Dispatcher
      */
-    protected function createDispatcher()
+    protected function createDispatcher(): Dispatcher
     {
         return $this->dispatcher ?: \FastRoute\simpleDispatcher(function ($r) {
             foreach ($this->router->getRoutes() as $route) {
@@ -207,7 +208,7 @@ trait RoutesRequests
      *
      * @return void
      */
-    public function setDispatcher(Dispatcher $dispatcher)
+    public function setDispatcher(Dispatcher $dispatcher): void
     {
         $this->dispatcher = $dispatcher;
     }
@@ -218,16 +219,14 @@ trait RoutesRequests
      * @param  array  $routeInfo
      * @return mixed
      */
-    protected function handleDispatcherResponse($routeInfo)
+    protected function handleDispatcherResponse(array $routeInfo): mixed
     {
-        switch ($routeInfo[0]) {
-            case Dispatcher::NOT_FOUND:
-                throw new NotFoundHttpException;
-            case Dispatcher::METHOD_NOT_ALLOWED:
-                throw new MethodNotAllowedHttpException($routeInfo[1]);
-            case Dispatcher::FOUND:
-                return $this->handleFoundRoute($routeInfo);
-        }
+        return match ($routeInfo[0]) {
+            Dispatcher::NOT_FOUND => throw new NotFoundHttpException,
+            Dispatcher::METHOD_NOT_ALLOWED => throw new MethodNotAllowedHttpException($routeInfo[1]),
+            Dispatcher::FOUND => $this->handleFoundRoute($routeInfo),
+            default => null,
+        };
     }
 
     /**
@@ -236,7 +235,7 @@ trait RoutesRequests
      * @param  array  $routeInfo
      * @return mixed
      */
-    protected function handleFoundRoute($routeInfo)
+    protected function handleFoundRoute(array $routeInfo): mixed
     {
         $this->currentRoute = $routeInfo;
 
@@ -268,7 +267,7 @@ trait RoutesRequests
      * @param  array  $routeInfo
      * @return mixed
      */
-    protected function callActionOnArrayBasedRoute($routeInfo)
+    protected function callActionOnArrayBasedRoute(array $routeInfo): mixed
     {
         $action = $routeInfo[1];
 
@@ -305,7 +304,7 @@ trait RoutesRequests
      * @param  array  $routeInfo
      * @return mixed
      */
-    protected function callControllerAction($routeInfo)
+    protected function callControllerAction(array $routeInfo): mixed
     {
         $uses = $routeInfo[1]['uses'];
 
@@ -341,7 +340,7 @@ trait RoutesRequests
      * @param  array  $routeInfo
      * @return mixed
      */
-    protected function callController($instance, $method, $routeInfo)
+    protected function callController(mixed $instance, string $method, array $routeInfo): mixed
     {
         $middleware = $instance->getMiddlewareForMethod($method);
 
@@ -369,7 +368,7 @@ trait RoutesRequests
      * @param  array  $middleware
      * @return mixed
      */
-    protected function callControllerWithMiddleware($instance, $method, $routeInfo, $middleware)
+    protected function callControllerWithMiddleware(mixed $instance, string $method, array $routeInfo, array $middleware): mixed
     {
         $middleware = $this->gatherMiddlewareClassNames($middleware);
 
@@ -383,7 +382,7 @@ trait RoutesRequests
      *
      * @return ResponseInterface
      */
-    protected function callControllerCallable(callable $callable, array $parameters = [])
+    protected function callControllerCallable(callable $callable, array $parameters = []): ResponseInterface
     {
         try {
             return $this->prepareResponse(
@@ -400,7 +399,7 @@ trait RoutesRequests
      * @param  string|array  $middleware
      * @return array
      */
-    protected function gatherMiddlewareClassNames($middleware)
+    protected function gatherMiddlewareClassNames(array|string $middleware): array
     {
         $middleware = is_string($middleware) ? explode('|', $middleware) : (array) $middleware;
 
@@ -420,7 +419,7 @@ trait RoutesRequests
      *
      * @return ResponseInterface
      */
-    protected function sendThroughPipeline(array $middleware, Closure $then)
+    protected function sendThroughPipeline(array $middleware, Closure $then): mixed
     {
         if (count($middleware) > 0 && ! $this->shouldSkipMiddleware()) {
             $request = $this->make('request');
@@ -442,7 +441,7 @@ trait RoutesRequests
      * @param  mixed|ResponseInterface  $response
      * @return ResponseInterface
      */
-    public function prepareResponse($response)
+    public function prepareResponse(mixed $response): ResponseInterface
     {
         if ($response instanceof ResponseInterface) {
             return $response;
@@ -485,7 +484,7 @@ trait RoutesRequests
      *
      * @return bool
      */
-    protected function shouldSkipMiddleware()
+    protected function shouldSkipMiddleware(): bool
     {
         return $this->bound('middleware.disable') && $this->make('middleware.disable') === true;
     }
@@ -495,7 +494,7 @@ trait RoutesRequests
      *
      * @return MiddlewareTransformer
      */
-    protected function getMiddlewareTransformer()
+    protected function getMiddlewareTransformer(): MiddlewareTransformer
     {
         if (! $this->middlewareTransformer) {
             $this->middlewareTransformer = new MiddlewareTransformer($this);

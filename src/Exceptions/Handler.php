@@ -34,6 +34,7 @@ class Handler implements ExceptionHandler
      *
      * @throws Exception
      */
+    #[\Override]
     public function report(Throwable $e)
     {
         if ($this->shouldntReport($e)) {
@@ -61,6 +62,7 @@ class Handler implements ExceptionHandler
      * @param  Throwable|HttpExceptionInterface  $e
      * @return bool
      */
+    #[\Override]
     public function shouldReport(Throwable $e)
     {
         return ! $this->shouldntReport($e);
@@ -92,6 +94,7 @@ class Handler implements ExceptionHandler
      *
      * @throws Throwable|HttpExceptionInterface
      */
+    #[\Override]
     public function render($request, Throwable $e)
     {
         if (method_exists($e, 'render')) {
@@ -216,6 +219,7 @@ class Handler implements ExceptionHandler
      * @param  Throwable|HttpExceptionInterface  $e
      * @return void
      */
+    #[\Override]
     public function renderForConsole($output, Throwable $e)
     {
         if ($e instanceof CommandNotFoundException) {

@@ -14,7 +14,7 @@ trait InteractsWithFlashData
      * @param  string|array|null  $default
      * @return string|array|null
      */
-    public function old($key = null, $default = null)
+    public function old(mixed $key = null, mixed $default = null): mixed
     {
         return $this->hasSession() ? $this->session()->getOldInput($key, $default) : $default;
     }
@@ -24,7 +24,7 @@ trait InteractsWithFlashData
      *
      * @return void
      */
-    public function flash()
+    public function flash(): void
     {
         $this->session()->flashInput($this->input());
     }
@@ -35,7 +35,7 @@ trait InteractsWithFlashData
      * @param  array|mixed  $keys
      * @return void
      */
-    public function flashOnly($keys)
+    public function flashOnly(mixed $keys): void
     {
         $this->session()->flashInput(
             $this->only(is_array($keys) ? $keys : func_get_args())
@@ -48,7 +48,7 @@ trait InteractsWithFlashData
      * @param  array|mixed  $keys
      * @return void
      */
-    public function flashExcept($keys)
+    public function flashExcept(mixed $keys): void
     {
         $this->session()->flashInput(
             $this->except(is_array($keys) ? $keys : func_get_args())
@@ -60,7 +60,7 @@ trait InteractsWithFlashData
      *
      * @return void
      */
-    public function flush()
+    public function flush(): void
     {
         $this->session()->flashInput([]);
     }
@@ -72,7 +72,7 @@ trait InteractsWithFlashData
      *
      * @throws RuntimeException
      */
-    public function session()
+    public function session(): \Illuminate\Session\Store
     {
         if (! $this->hasSession()) {
             throw new RuntimeException('Session store not set on request.');
@@ -90,7 +90,7 @@ trait InteractsWithFlashData
      *
      * @return bool
      */
-    public function hasSession()
+    public function hasSession(): bool
     {
         return $this->getAttribute('session') instanceof Session;
     }

@@ -9,8 +9,9 @@ use Throwable;
 
 class IncorrectValetDbCredentialsSolutionProvider implements HasSolutionsForThrowable
 {
-    const MYSQL_ACCESS_DENIED_CODE = 1045;
+    const int MYSQL_ACCESS_DENIED_CODE = 1045;
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (PHP_OS !== 'Darwin') {
@@ -40,6 +41,7 @@ class IncorrectValetDbCredentialsSolutionProvider implements HasSolutionsForThro
         return true;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [new UseDefaultValetDbCredentialsSolution];

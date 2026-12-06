@@ -11,8 +11,9 @@ use Throwable;
 
 class RouteNotDefinedSolutionProvider implements HasSolutionsForThrowable
 {
-    protected const REGEX = '/Route \[(.*)\] not defined/m';
+    protected const string REGEX = '/Route \[(.*)\] not defined/m';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof RouteNotFoundException) {
@@ -22,6 +23,7 @@ class RouteNotDefinedSolutionProvider implements HasSolutionsForThrowable
         return (bool) preg_match(self::REGEX, $throwable->getMessage(), $matches);
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         preg_match(self::REGEX, $throwable->getMessage(), $matches);

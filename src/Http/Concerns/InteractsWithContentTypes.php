@@ -11,7 +11,7 @@ trait InteractsWithContentTypes
      *
      * @return bool
      */
-    public function isJson()
+    public function isJson(): bool
     {
         return Str::contains($this->getHeaderLine('Content-Type') ?? '', ['/json', '+json']);
     }
@@ -26,7 +26,7 @@ trait InteractsWithContentTypes
      *
      * @return bool
      */
-    public function isXmlHttpRequest()
+    public function isXmlHttpRequest(): bool
     {
         return $this->getHeaderLine('X-Requested-With') == 'XMLHttpRequest';
     }
@@ -36,7 +36,7 @@ trait InteractsWithContentTypes
      *
      * @return bool
      */
-    public function ajax()
+    public function ajax(): bool
     {
         return $this->isXmlHttpRequest();
     }
@@ -46,7 +46,7 @@ trait InteractsWithContentTypes
      *
      * @return bool
      */
-    public function pjax()
+    public function pjax(): bool
     {
         return $this->getHeaderLine('X-PJAX') == true;
     }

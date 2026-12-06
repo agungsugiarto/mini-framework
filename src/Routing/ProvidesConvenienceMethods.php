@@ -31,7 +31,7 @@ trait ProvidesConvenienceMethods
      *
      * @return void
      */
-    public static function buildResponseUsing(Closure $callback)
+    public static function buildResponseUsing(Closure $callback): void
     {
         static::$responseBuilder = $callback;
     }
@@ -41,7 +41,7 @@ trait ProvidesConvenienceMethods
      *
      * @return void
      */
-    public static function formatErrorsUsing(Closure $callback)
+    public static function formatErrorsUsing(Closure $callback): void
     {
         static::$errorFormatter = $callback;
     }
@@ -53,7 +53,12 @@ trait ProvidesConvenienceMethods
      *
      * @throws ValidationException
      */
-    public function validate(ServerRequestInterface $request, array $rules, array $messages = [], array $customAttributes = [])
+    public function validate(
+        ServerRequestInterface $request,
+        array $rules,
+        array $messages = [],
+        array $customAttributes = []
+    ): array
     {
         $validator = $this->getValidationFactory()->make(
             $request->all(),
@@ -74,7 +79,7 @@ trait ProvidesConvenienceMethods
      *
      * @return array
      */
-    protected function extractInputFromRules(ServerRequestInterface $request, array $rules)
+    protected function extractInputFromRules(ServerRequestInterface $request, array $rules): array
     {
         return $request->only(collect($rules)->keys()->map(function ($rule) {
             return Str::contains($rule, '.') ? explode('.', $rule)[0] : $rule;
@@ -89,7 +94,10 @@ trait ProvidesConvenienceMethods
      *
      * @throws ValidationException
      */
-    protected function throwValidationException(ServerRequestInterface $request, $validator)
+    protected function throwValidationException(
+        ServerRequestInterface $request,
+        \Illuminate\Contracts\Validation\Validator $validator
+    ): never
     {
         throw new ValidationException($validator, $this->buildFailedValidationResponse(
             $request, $this->formatValidationErrors($validator)
@@ -101,7 +109,7 @@ trait ProvidesConvenienceMethods
      *
      * @return JsonResponse|mixed
      */
-    protected function buildFailedValidationResponse(ServerRequestInterface $request, array $errors)
+    protected function buildFailedValidationResponse(ServerRequestInterface $request, array $errors): mixed
     {
         if (isset(static::$responseBuilder)) {
             return (static::$responseBuilder)($request, $errors);
@@ -115,7 +123,7 @@ trait ProvidesConvenienceMethods
      *
      * @return array|mixed
      */
-    protected function formatValidationErrors(Validator $validator)
+    protected function formatValidationErrors(Validator $validator): mixed
     {
         if (isset(static::$errorFormatter)) {
             return (static::$errorFormatter)($validator);
@@ -130,7 +138,7 @@ trait ProvidesConvenienceMethods
      * @param  mixed  $job
      * @return mixed
      */
-    public function dispatch($job)
+    public function dispatch(mixed $job): mixed
     {
         return app(Dispatcher::class)->dispatch($job);
     }
@@ -142,7 +150,7 @@ trait ProvidesConvenienceMethods
      * @param  mixed  $handler
      * @return mixed
      */
-    public function dispatchNow($job, $handler = null)
+    public function dispatchNow(mixed $job, mixed $handler = null): mixed
     {
         return app(Dispatcher::class)->dispatchNow($job, $handler);
     }
@@ -152,7 +160,7 @@ trait ProvidesConvenienceMethods
      *
      * @return \Illuminate\Contracts\Validation\Factory
      */
-    protected function getValidationFactory()
+    protected function getValidationFactory(): \Illuminate\Contracts\Validation\Factory
     {
         return app('validator');
     }

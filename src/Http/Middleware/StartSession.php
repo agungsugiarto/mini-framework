@@ -19,14 +19,14 @@ class StartSession implements MiddlewareInterface
      *
      * @var SessionManager
      */
-    protected $manager;
+    protected SessionManager $manager;
 
     /**
      * The callback that can resolve an instance of the cache factory.
      *
      * @var callable|null
      */
-    protected $cacheFactoryResolver;
+    protected mixed $cacheFactoryResolver;
 
     /**
      * Create a new session middleware.
@@ -42,6 +42,7 @@ class StartSession implements MiddlewareInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if (! $this->sessionConfigured()) {
@@ -126,7 +127,7 @@ class StartSession implements MiddlewareInterface
      * @param  Session  $session
      * @return Session
      */
-    protected function startSession(ServerRequestInterface $request, $session)
+    protected function startSession(ServerRequestInterface $request, Session $session): Session
     {
         return tap($session, function ($session) use ($request) {
             $session->setRequestOnHandler($request);
@@ -140,7 +141,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return Session
      */
-    public function getSession(ServerRequestInterface $request)
+    public function getSession(ServerRequestInterface $request): Session
     {
         return tap($this->manager->driver(), function ($session) use ($request) {
             $session->setId($request->getCookieParams()[$session->getName()] ?? $session->getName());
@@ -152,7 +153,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return void
      */
-    protected function collectGarbage(Session $session)
+    protected function collectGarbage(Session $session): void
     {
         $config = $this->manager->getSessionConfig();
 
@@ -169,7 +170,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return bool
      */
-    protected function configHitsLottery(array $config)
+    protected function configHitsLottery(array $config): bool
     {
         return random_int(1, $config['lottery'][1]) <= $config['lottery'][0];
     }
@@ -180,7 +181,7 @@ class StartSession implements MiddlewareInterface
      * @param  Session  $session
      * @return void
      */
-    protected function storeCurrentUrl(ServerRequestInterface $request, $session)
+    protected function storeCurrentUrl(ServerRequestInterface $request, Session $session): void
     {
         if ($request->getMethod() === 'GET' &&
             $this->hasRoute($request) &&
@@ -216,7 +217,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return int
      */
-    protected function getSessionLifetimeInSeconds()
+    protected function getSessionLifetimeInSeconds(): int
     {
         return ($this->manager->getSessionConfig()['lifetime'] ?? null) * 60;
     }
@@ -226,7 +227,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return \DateTimeInterface|int
      */
-    protected function getCookieExpirationDate()
+    protected function getCookieExpirationDate(): \DateTimeInterface|int
     {
         $config = $this->manager->getSessionConfig();
 
@@ -240,7 +241,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return bool
      */
-    protected function sessionConfigured()
+    protected function sessionConfigured(): bool
     {
         return ! is_null($this->manager->getSessionConfig()['driver'] ?? null);
     }
@@ -250,7 +251,7 @@ class StartSession implements MiddlewareInterface
      *
      * @return bool
      */
-    protected function sessionIsPersistent(?array $config = null)
+    protected function sessionIsPersistent(?array $config = null): bool
     {
         $config = $config ?: $this->manager->getSessionConfig();
 
@@ -263,7 +264,7 @@ class StartSession implements MiddlewareInterface
      * @param  string  $driver
      * @return \Illuminate\Cache\Store
      */
-    protected function cache($driver)
+    protected function cache(string $driver): \Illuminate\Contracts\Cache\Store
     {
         return call_user_func($this->cacheFactoryResolver)->driver($driver);
     }

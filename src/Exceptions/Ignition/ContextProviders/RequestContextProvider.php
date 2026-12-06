@@ -145,6 +145,7 @@ class RequestContextProvider implements ContextProvider
     }
 
     /** @return array<string, mixed> */
+    #[\Override]
     public function toArray(): array
     {
         return [

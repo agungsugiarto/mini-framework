@@ -14,11 +14,13 @@ class MissingViteManifestSolutionProvider implements HasSolutionsForThrowable
         'Asset bundling with Vite' => 'https://laravel.com/docs/9.x/vite#running-vite',
     ];
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         return Str::startsWith($throwable->getMessage(), 'Vite manifest not found');
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [

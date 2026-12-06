@@ -7,8 +7,10 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\View\Component;
+use Mini\Framework\Application;
 use Mockery;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+use Throwable;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -19,21 +21,25 @@ abstract class TestCase extends BaseTestCase
      *
      * @var \Mini\Framework\Application
      */
-    protected $app;
+    protected ?Application $app = null;
 
     /**
      * The base URL to use while testing the application.
      *
      * @var string
      */
-    protected $baseUrl = 'http://localhost';
+    protected string $baseUrl = 'http://localhost';
 
     /**
      * The callbacks that should be run before the application is destroyed.
      *
      * @var array
      */
-    protected $beforeApplicationDestroyedCallbacks = [];
+    protected array $beforeApplicationDestroyedCallbacks = [];
+
+    protected mixed $errorHandlerAtStart;
+
+    protected mixed $exceptionHandlerAtStart;
 
     /**
      * Creates the application.
@@ -65,8 +71,17 @@ abstract class TestCase extends BaseTestCase
     /**
      * Setup the test environment.
      */
+    #[\Override]
     protected function setUp(): void
     {
+        $this->errorHandlerAtStart = set_error_handler(static function () {
+            return false;
+        });
+        restore_error_handler();
+
+        $this->exceptionHandlerAtStart = set_exception_handler(static function (Throwable $exception) {});
+        restore_exception_handler();
+
         if (! $this->app) {
             $this->refreshApplication();
         }
@@ -103,28 +118,67 @@ abstract class TestCase extends BaseTestCase
     /**
      * Clean up the testing environment before the next test.
      */
+    #[\Override]
     protected function tearDown(): void
     {
-        if (class_exists('Mockery')) {
-            if (($container = Mockery::getContainer()) !== null) {
-                $this->addToAssertionCount($container->mockery_getExpectationCount());
+        try {
+            if (class_exists('Mockery')) {
+                if (($container = Mockery::getContainer()) !== null) {
+                    $this->addToAssertionCount($container->mockery_getExpectationCount());
+                }
+
+                Mockery::close();
             }
 
-            Mockery::close();
-        }
+            if ($this->app) {
+                foreach ($this->beforeApplicationDestroyedCallbacks as $callback) {
+                    $callback();
+                }
 
-        if ($this->app) {
-            foreach ($this->beforeApplicationDestroyedCallbacks as $callback) {
-                $callback();
+                $this->app->flush();
+                $this->app = null;
             }
 
-            $this->app->flush();
-            $this->app = null;
+            Component::flushCache();
+            Component::forgetComponentsResolver();
+            Component::forgetFactory();
+        } finally {
+            $this->restoreGlobalHandlers();
+            parent::tearDown();
+        }
+    }
+
+    protected function restoreGlobalHandlers()
+    {
+        while ($this->currentErrorHandler() !== $this->errorHandlerAtStart) {
+            if (! restore_error_handler()) {
+                break;
+            }
         }
 
-        Component::flushCache();
-        Component::forgetComponentsResolver();
-        Component::forgetFactory();
+        while ($this->currentExceptionHandler() !== $this->exceptionHandlerAtStart) {
+            if (! restore_exception_handler()) {
+                break;
+            }
+        }
+    }
+
+    private function currentErrorHandler()
+    {
+        $handler = set_error_handler(static function () {
+            return false;
+        });
+        restore_error_handler();
+
+        return $handler;
+    }
+
+    private function currentExceptionHandler()
+    {
+        $handler = set_exception_handler(static function (Throwable $exception) {});
+        restore_exception_handler();
+
+        return $handler;
     }
 
     /**

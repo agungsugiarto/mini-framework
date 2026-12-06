@@ -12,16 +12,19 @@ class SuggestLivewirePropertyNameSolution implements Solution
         protected string $suggested,
     ) {}
 
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return "Possible typo {$this->variableName}";
     }
 
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [];
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         return "Did you mean `$this->suggested`?";

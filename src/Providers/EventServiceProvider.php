@@ -11,18 +11,19 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $listen = [];
+    protected array $listen = [];
 
     /**
      * The subscriber classes to register.
      *
      * @var array
      */
-    protected $subscribe = [];
+    protected array $subscribe = [];
 
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function register()
     {
         //

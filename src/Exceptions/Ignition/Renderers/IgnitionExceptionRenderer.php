@@ -13,6 +13,7 @@ class IgnitionExceptionRenderer implements ExceptionRenderer
         $this->errorPageHandler = $errorPageHandler;
     }
 
+    #[\Override]
     public function render($throwable)
     {
         ob_start();

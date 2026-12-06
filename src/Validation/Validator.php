@@ -12,6 +12,7 @@ class Validator extends BaseValidator
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function validateMimes($attribute, $value, $parameters)
     {
         if (! $this->isValidFileInstance($value)) {
@@ -32,6 +33,7 @@ class Validator extends BaseValidator
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     protected function validateAttribute($attribute, $rule)
     {
         $this->currentRule = $rule;
@@ -85,6 +87,7 @@ class Validator extends BaseValidator
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     protected function getSize($attribute, $value)
     {
         $hasNumeric = $this->hasRule($attribute, $this->numericRules);
@@ -107,6 +110,7 @@ class Validator extends BaseValidator
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function isValidFileInstance($value)
     {
         if ($value instanceof UploadedFileInterface && ! $this->isValidFile($value)) {
@@ -119,6 +123,7 @@ class Validator extends BaseValidator
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     protected function shouldBlockPhpUpload($value, $parameters)
     {
         if (in_array('php', $parameters)) {

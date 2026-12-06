@@ -14,6 +14,7 @@ class ViewExceptionWithSolution extends ViewException implements ProvidesSolutio
         $this->solution = $solution;
     }
 
+    #[\Override]
     public function getSolution(): Solution
     {
         return $this->solution;

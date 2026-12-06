@@ -128,7 +128,7 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug(env('APP_NAME', 'mini'), '_').'_session'
+        Str::slug((string) env('APP_NAME', 'Mini')).'-session'
     ),
 
     /*
@@ -197,5 +197,17 @@ return [
     */
 
     'same_site' => 'lax',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | JSON serialization avoids unserializing PHP classes from session data.
+    | Set SESSION_SERIALIZATION=php temporarily to retain legacy sessions.
+    |
+    */
+
+    'serialization' => env('SESSION_SERIALIZATION', 'json'),
 
 ];

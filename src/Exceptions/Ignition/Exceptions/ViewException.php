@@ -38,6 +38,7 @@ class ViewException extends ErrorException implements ProvidesFlareContext
     }
 
     /** @return array<string, mixed> */
+    #[\Override]
     public function context(): array
     {
         $context = [

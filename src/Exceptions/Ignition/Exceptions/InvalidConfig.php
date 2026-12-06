@@ -15,6 +15,7 @@ class InvalidConfig extends Exception implements ProvidesSolution
         return new self("Invalid log level `{$logLevel}` specified.");
     }
 
+    #[\Override]
     public function getSolution(): Solution
     {
         $validLogLevels = array_map(

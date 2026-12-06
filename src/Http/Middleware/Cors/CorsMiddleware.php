@@ -10,17 +10,12 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class CorsMiddleware implements MiddlewareInterface
 {
-    /** @var CorsService */
-    protected $cors;
-
-    public function __construct(CorsService $cors)
-    {
-        $this->cors = $cors;
-    }
+    public function __construct(protected readonly CorsService $cors) {}
 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Check if we're dealing with CORS and if we should handle it
@@ -85,7 +80,7 @@ class CorsMiddleware implements MiddlewareInterface
      *
      * @return array
      */
-    protected function getPathsByHost(string $host)
+    protected function getPathsByHost(string $host): array
     {
         $paths = config('cors.paths', []);
         // If where are paths by given host
@@ -99,7 +94,7 @@ class CorsMiddleware implements MiddlewareInterface
         });
     }
 
-    protected function requestIs(ServerRequestInterface $request, ...$patterns)
+    protected function requestIs(ServerRequestInterface $request, mixed ...$patterns): bool
     {
         $path = rawurldecode($request->getUri()->getPath());
 

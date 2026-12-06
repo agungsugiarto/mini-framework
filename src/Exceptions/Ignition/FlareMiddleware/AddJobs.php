@@ -15,6 +15,7 @@ class AddJobs implements FlareMiddleware
         $this->jobRecorder = app(JobRecorder::class);
     }
 
+    #[\Override]
     public function handle(Report $report, $next)
     {
         if ($job = $this->jobRecorder->getJob()) {

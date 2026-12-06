@@ -8,10 +8,8 @@ class Controller
 
     /**
      * The middleware defined on the controller.
-     *
-     * @var array
      */
-    protected $middleware = [];
+    protected array $middleware = [];
 
     /**
      * Define a middleware on the controller.
@@ -19,7 +17,7 @@ class Controller
      * @param  string  $middleware
      * @return void
      */
-    public function middleware($middleware, array $options = [])
+    public function middleware(string $middleware, array $options = []): void
     {
         $this->middleware[$middleware] = $options;
     }
@@ -30,7 +28,7 @@ class Controller
      * @param  string  $method
      * @return array
      */
-    public function getMiddlewareForMethod($method)
+    public function getMiddlewareForMethod(string $method): array
     {
         $middleware = [];
 

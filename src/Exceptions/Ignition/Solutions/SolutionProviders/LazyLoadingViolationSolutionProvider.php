@@ -10,6 +10,7 @@ use Throwable;
 
 class LazyLoadingViolationSolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if ($throwable instanceof LazyLoadingViolationException) {
@@ -23,6 +24,7 @@ class LazyLoadingViolationSolutionProvider implements HasSolutionsForThrowable
         return $previous instanceof LazyLoadingViolationException;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         $majorVersion = LaravelVersion::major();

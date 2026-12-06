@@ -12,8 +12,9 @@ use UnexpectedValueException;
 
 class InvalidRouteActionSolutionProvider implements HasSolutionsForThrowable
 {
-    protected const REGEX = '/\[([a-zA-Z\\\\]+)\]/m';
+    protected const string REGEX = '/\[([a-zA-Z\\\\]+)\]/m';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof UnexpectedValueException) {
@@ -27,6 +28,7 @@ class InvalidRouteActionSolutionProvider implements HasSolutionsForThrowable
         return Str::startsWith($throwable->getMessage(), 'Invalid route action: ');
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         preg_match(self::REGEX, $throwable->getMessage(), $matches);

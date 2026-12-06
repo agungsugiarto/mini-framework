@@ -14,35 +14,35 @@ class UrlGenerator
      *
      * @var Application
      */
-    protected $app;
+    protected readonly Application $app;
 
     /**
      * The forced URL root.
      *
      * @var string
      */
-    protected $forcedRoot;
+    protected ?string $forcedRoot = null;
 
     /**
      * The forced schema for URLs.
      *
      * @var string
      */
-    protected $forceScheme;
+    protected ?string $forceScheme = null;
 
     /**
      * The cached URL root.
      *
      * @var string|null
      */
-    protected $cachedRoot;
+    protected ?string $cachedRoot = null;
 
     /**
      * A cached copy of the URL schema for the current request.
      *
      * @var string|null
      */
-    protected $cachedSchema;
+    protected ?string $cachedSchema = null;
 
     /**
      * Create a new URL redirector instance.
@@ -60,7 +60,7 @@ class UrlGenerator
      *
      * @return string
      */
-    public function full()
+    public function full(): string
     {
         return $this->app->make('request')->getUri()->__toString();
     }
@@ -70,7 +70,7 @@ class UrlGenerator
      *
      * @return string
      */
-    public function current()
+    public function current(): string
     {
         return $this->to($this->app->make('request')->getUri()->getPath());
     }
@@ -83,7 +83,7 @@ class UrlGenerator
      * @param  bool  $secure
      * @return string
      */
-    public function to($path, $extra = [], $secure = null)
+    public function to(string $path, array $extra = [], ?bool $secure = null): string
     {
         // First we will check if the URL is already a valid URL. If it is we will not
         // try to generate a new one but will simply return the URL as is, which is
@@ -97,7 +97,7 @@ class UrlGenerator
         $extra = $this->formatParameters($extra);
 
         $tail = implode('/', array_map(
-            'rawurlencode', (array) $extra)
+            rawurlencode(...), (array) $extra)
         );
 
         // Once we have the scheme we will compile the "tail" by collapsing the values
@@ -115,7 +115,7 @@ class UrlGenerator
      * @param  array  $parameters
      * @return string
      */
-    public function secure($path, $parameters = [])
+    public function secure(string $path, array $parameters = []): string
     {
         return $this->to($path, $parameters, true);
     }
@@ -127,7 +127,7 @@ class UrlGenerator
      * @param  bool|null  $secure
      * @return string
      */
-    public function asset($path, $secure = null)
+    public function asset(string $path, ?bool $secure = null): string
     {
         if ($this->isValidUrl($path)) {
             return $path;
@@ -149,7 +149,7 @@ class UrlGenerator
      * @param  bool|null  $secure
      * @return string
      */
-    public function assetFrom($root, $path, $secure = null)
+    public function assetFrom(string $root, string $path, ?bool $secure = null): string
     {
         // Once we get the root URL, we will check to see if it contains an index.php
         // file in the paths. If it does, we will remove it since it is not needed
@@ -165,7 +165,7 @@ class UrlGenerator
      * @param  string  $root
      * @return string
      */
-    protected function removeIndex($root)
+    protected function removeIndex(string $root): string
     {
         $i = 'index.php';
 
@@ -178,7 +178,7 @@ class UrlGenerator
      * @param  string  $path
      * @return string
      */
-    public function secureAsset($path)
+    public function secureAsset(string $path): string
     {
         return $this->asset($path, true);
     }
@@ -189,7 +189,7 @@ class UrlGenerator
      * @param  string  $schema
      * @return void
      */
-    public function forceScheme($schema)
+    public function forceScheme(string $schema): void
     {
         $this->cachedSchema = null;
 
@@ -202,7 +202,7 @@ class UrlGenerator
      * @param  bool|null  $secure
      * @return string
      */
-    public function formatScheme($secure = null)
+    public function formatScheme(?bool $secure = null): string
     {
         if (! is_null($secure)) {
             return $secure ? 'https://' : 'http://';
@@ -225,7 +225,7 @@ class UrlGenerator
      *
      * @throws \InvalidArgumentException
      */
-    public function route($name, $parameters = [], $secure = null)
+    public function route(string $name, mixed $parameters = [], ?bool $secure = null): string
     {
         if (! isset($this->app->router->namedRoutes[$name])) {
             throw new \InvalidArgumentException("Route [{$name}] not defined.");
@@ -258,7 +258,7 @@ class UrlGenerator
      * @param  string  $path
      * @return bool
      */
-    public function isValidUrl($path)
+    public function isValidUrl(string $path): bool
     {
         if (Str::startsWith($path, ['#', '//', 'mailto:', 'tel:', 'sms:', 'http://', 'https://'])) {
             return true;
@@ -273,7 +273,7 @@ class UrlGenerator
      * @param  bool|null  $secure
      * @return string
      */
-    protected function getSchemeForUrl($secure)
+    protected function getSchemeForUrl(?bool $secure): string
     {
         if (is_null($secure)) {
             if (is_null($this->cachedSchema)) {
@@ -292,7 +292,7 @@ class UrlGenerator
      * @param  mixed|array  $parameters
      * @return array
      */
-    public function formatParameters($parameters)
+    public function formatParameters(mixed $parameters): array
     {
         $parameters = Arr::wrap($parameters);
 
@@ -312,7 +312,7 @@ class UrlGenerator
      * @param  array  $parameters
      * @return string
      */
-    protected function replaceRouteParameters($route, &$parameters = [])
+    protected function replaceRouteParameters(string $route, array &$parameters = []): string
     {
         return preg_replace_callback('/\{(.*?)(:.*?)?(\{[0-9,]+\})?\}/', function ($m) use (&$parameters) {
             return isset($parameters[$m[1]]) ? Arr::pull($parameters, $m[1]) : $m[0];
@@ -326,7 +326,7 @@ class UrlGenerator
      * @param  string  $root
      * @return string
      */
-    protected function getRootUrl($scheme, $root = null)
+    protected function getRootUrl(string $scheme, ?string $root = null): string
     {
         if (is_null($root)) {
             if (is_null($this->cachedRoot)) {
@@ -349,7 +349,7 @@ class UrlGenerator
      * @param  string  $root
      * @return void
      */
-    public function forceRootUrl($root)
+    public function forceRootUrl(string $root): void
     {
         $this->forcedRoot = rtrim($root, '/');
 
@@ -364,7 +364,7 @@ class UrlGenerator
      * @param  string  $tail
      * @return string
      */
-    protected function trimUrl($root, $path, $tail = '')
+    protected function trimUrl(string $root, string $path, string $tail = ''): string
     {
         return trim($root.'/'.trim($path.'/'.$tail, '/'), '/');
     }

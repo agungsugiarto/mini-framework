@@ -23,7 +23,7 @@ class ServerRequest extends BaseServerRequest
      *
      * @var Closure
      */
-    protected $routeResolver;
+    protected ?Closure $routeResolver = null;
 
     /**
      * Determine if the route name matches a given pattern.
@@ -31,7 +31,7 @@ class ServerRequest extends BaseServerRequest
      * @param  mixed  $patterns
      * @return bool
      */
-    public function routeIs(...$patterns)
+    public function routeIs(mixed ...$patterns): bool
     {
         if (! Arr::exists($route = $this->route()[1], 'as')) {
             return false;
@@ -53,7 +53,7 @@ class ServerRequest extends BaseServerRequest
      * @param  mixed  $default
      * @return array|string
      */
-    public function route($param = null, $default = null)
+    public function route(?string $param = null, mixed $default = null): mixed
     {
         $route = ($this->getRouteResolver())();
 
@@ -69,7 +69,7 @@ class ServerRequest extends BaseServerRequest
      *
      * @return Closure
      */
-    public function getRouteResolver()
+    public function getRouteResolver(): Closure
     {
         return $this->routeResolver ?: function () {
             //
@@ -81,7 +81,7 @@ class ServerRequest extends BaseServerRequest
      *
      * @return $this
      */
-    public function setRouteResolver(Closure $callback)
+    public function setRouteResolver(Closure $callback): static
     {
         $this->routeResolver = $callback;
 

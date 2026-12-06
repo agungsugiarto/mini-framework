@@ -8,6 +8,7 @@ use Spatie\FlareClient\Report;
 
 class AddEnvironmentInformation implements FlareMiddleware
 {
+    #[\Override]
     public function handle(Report $report, Closure $next)
     {
         $report->frameworkVersion(app()->version());

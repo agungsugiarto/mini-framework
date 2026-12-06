@@ -7,9 +7,22 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Tests\Support\RestoresGlobalHandlers;
 
 class MiddlewareInstanceTest extends TestCase
 {
+    use RestoresGlobalHandlers;
+
+    protected function setUp(): void
+    {
+        $this->captureGlobalHandlers();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreGlobalHandlers();
+    }
+
     public function test_route_middleware_with_instance_objects()
     {
         $app = new Application;

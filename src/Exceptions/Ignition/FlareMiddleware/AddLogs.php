@@ -15,6 +15,7 @@ class AddLogs implements FlareMiddleware
         $this->logRecorder = app(LogRecorder::class);
     }
 
+    #[\Override]
     public function handle(Report $report, $next)
     {
         $report->group('logs', $this->logRecorder->getLogMessages());

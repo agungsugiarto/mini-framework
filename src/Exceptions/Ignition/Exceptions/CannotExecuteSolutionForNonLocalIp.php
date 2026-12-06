@@ -14,6 +14,7 @@ class CannotExecuteSolutionForNonLocalIp extends HttpException implements Provid
         return new self(403, 'Solutions cannot be run from your current IP address.');
     }
 
+    #[\Override]
     public function getSolution(): Solution
     {
         return BaseSolution::create()

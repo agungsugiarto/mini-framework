@@ -16,6 +16,7 @@ class AddDumps implements FlareMiddleware
         $this->dumpRecorder = app(DumpRecorder::class);
     }
 
+    #[\Override]
     public function handle(Report $report, Closure $next)
     {
         $report->group('dumps', $this->dumpRecorder->getDumps());

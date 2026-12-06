@@ -9,6 +9,7 @@ use Throwable;
 
 class RunningLaravelDuskInProductionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof Exception) {
@@ -18,6 +19,7 @@ class RunningLaravelDuskInProductionProvider implements HasSolutionsForThrowable
         return $throwable->getMessage() === 'It is unsafe to run Dusk in production.';
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [

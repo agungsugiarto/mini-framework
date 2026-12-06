@@ -7,21 +7,25 @@ use Spatie\Ignition\Contracts\RunnableSolution;
 
 class UseDefaultValetDbCredentialsSolution implements RunnableSolution
 {
+    #[\Override]
     public function getSolutionActionDescription(): string
     {
         return 'Pressing the button will change `DB_USER` and `DB_PASSWORD` in your `.env` file.';
     }
 
+    #[\Override]
     public function getRunButtonText(): string
     {
         return 'Use default Valet credentials';
     }
 
+    #[\Override]
     public function getSolutionTitle(): string
     {
         return 'Could not connect to database';
     }
 
+    #[\Override]
     public function run(array $parameters = []): void
     {
         if (! file_exists(base_path('.env'))) {
@@ -43,11 +47,13 @@ class UseDefaultValetDbCredentialsSolution implements RunnableSolution
         file_put_contents($envPath, implode('', $envLines));
     }
 
+    #[\Override]
     public function getRunParameters(): array
     {
         return [];
     }
 
+    #[\Override]
     public function getDocumentationLinks(): array
     {
         return [
@@ -55,6 +61,7 @@ class UseDefaultValetDbCredentialsSolution implements RunnableSolution
         ];
     }
 
+    #[\Override]
     public function getSolutionDescription(): string
     {
         return 'You seem to be using Valet, but the .env file does not contain the right default database credentials.';

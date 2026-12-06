@@ -15,8 +15,13 @@ class HandleExceptionsTest extends TestCase
 
     protected $config;
 
+    protected $errorReportingLevel;
+
     protected function setUp(): void
     {
+        $this->errorReportingLevel = error_reporting();
+        error_reporting(E_ALL);
+
         $this->container = new Container;
 
         $this->config = new Config;
@@ -30,7 +35,11 @@ class HandleExceptionsTest extends TestCase
     {
         $this->container::setInstance(null);
 
-        m::close();
+        try {
+            m::close();
+        } finally {
+            error_reporting($this->errorReportingLevel);
+        }
     }
 
     public function test_php_deprecations()

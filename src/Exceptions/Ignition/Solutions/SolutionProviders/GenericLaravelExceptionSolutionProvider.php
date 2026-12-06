@@ -10,11 +10,13 @@ use Throwable;
 
 class GenericLaravelExceptionSolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         return ! is_null($this->getSolutionTexts($throwable));
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         if (! $texts = $this->getSolutionTexts($throwable)) {

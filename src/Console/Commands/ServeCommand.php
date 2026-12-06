@@ -2,11 +2,13 @@
 
 namespace Mini\Framework\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Command;
 use Illuminate\Support\ProcessUtils;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Process\PhpExecutableFinder;
 
+#[Description('Serve the application on the PHP development server')]
 class ServeCommand extends Command
 {
     /**
@@ -15,13 +17,6 @@ class ServeCommand extends Command
      * @var string
      */
     protected $name = 'serve';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Serve the application on the PHP development server';
 
     /**
      * Execute the console command.
@@ -86,6 +81,7 @@ class ServeCommand extends Command
      *
      * @return array
      */
+    #[\Override]
     protected function getOptions()
     {
         return [

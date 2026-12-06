@@ -14,18 +14,13 @@ class PendingDispatch
      *
      * @var mixed
      */
-    protected $job;
-
     /**
      * Create a new pending job dispatch.
      *
      * @param  mixed  $job
      * @return void
      */
-    public function __construct($job)
-    {
-        $this->job = $job;
-    }
+    public function __construct(protected readonly mixed $job) {}
 
     /**
      * Set the desired connection for the job.

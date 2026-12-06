@@ -8,6 +8,7 @@ use Illuminate\Testing\Assert as PHPUnit;
 use Illuminate\Testing\AssertableJsonString;
 use Laminas\Diactoros\UriFactory;
 use Mini\Framework\Http\ServerRequestFactory;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 trait MakesHttpRequests
@@ -17,14 +18,14 @@ trait MakesHttpRequests
      *
      * @var \Psr\Http\Message\ResponseInterface
      */
-    protected $response;
+    protected ?ResponseInterface $response = null;
 
     /**
      * The current URI being viewed.
      *
      * @var string
      */
-    protected $currentUri;
+    protected ?string $currentUri = null;
 
     /**
      * Visit the given URI with a JSON request.

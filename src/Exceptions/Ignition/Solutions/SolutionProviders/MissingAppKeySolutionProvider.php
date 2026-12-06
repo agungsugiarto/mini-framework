@@ -9,6 +9,7 @@ use Throwable;
 
 class MissingAppKeySolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof RuntimeException) {
@@ -18,6 +19,7 @@ class MissingAppKeySolutionProvider implements HasSolutionsForThrowable
         return $throwable->getMessage() === 'No application encryption key has been specified.';
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [new GenerateAppKeySolution];

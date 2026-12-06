@@ -12,6 +12,7 @@ use Mini\Framework\Console\ConsoleServiceProvider;
 use Mini\Framework\Http\ServerRequest;
 use Mini\Framework\Http\ServerRequestFactory;
 use Mini\Framework\Validation\Factory;
+use Tests\Support\RestoresGlobalHandlers;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,14 +21,21 @@ use Symfony\Component\Console\Output\NullOutput;
 
 class FullApplicationTest extends TestCase
 {
+    use RestoresGlobalHandlers;
+
     protected function setUp(): void
     {
+        $this->captureGlobalHandlers();
         Facade::clearResolvedInstances();
     }
 
     protected function tearDown(): void
     {
-        m::close();
+        try {
+            m::close();
+        } finally {
+            $this->restoreGlobalHandlers();
+        }
     }
 
     public function test_basic_request()
@@ -1443,7 +1451,8 @@ class LumenTestAction
 
 class LumenTestApplication extends Application
 {
-    public function version()
+    #[\Override]
+    public function version(): string
     {
         return 'Custom Lumen App';
     }

@@ -14,14 +14,14 @@ class LoadEnvironmentVariables
      *
      * @var string
      */
-    protected $filePath;
+    protected string $filePath;
 
     /**
      * The name of the environment file.
      *
      * @var string|null
      */
-    protected $fileName;
+    protected ?string $fileName;
 
     /**
      * Create a new loads environment variables instance.
@@ -30,7 +30,7 @@ class LoadEnvironmentVariables
      * @param  string|null  $name
      * @return void
      */
-    public function __construct($path, $name = null)
+    public function __construct(string $path, ?string $name = null)
     {
         $this->filePath = $path;
         $this->fileName = $name;
@@ -43,7 +43,7 @@ class LoadEnvironmentVariables
      *
      * @return void
      */
-    public function bootstrap()
+    public function bootstrap(): void
     {
         try {
             $this->createDotenv()->safeLoad();
@@ -60,7 +60,7 @@ class LoadEnvironmentVariables
      *
      * @return Dotenv
      */
-    protected function createDotenv()
+    protected function createDotenv(): Dotenv
     {
         return Dotenv::create(
             Env::getRepository(),
@@ -75,7 +75,7 @@ class LoadEnvironmentVariables
      * @param  string[]  $errors
      * @return void
      */
-    protected function writeErrorAndDie(array $errors)
+    protected function writeErrorAndDie(array $errors): never
     {
         $output = (new ConsoleOutput)->getErrorOutput();
 

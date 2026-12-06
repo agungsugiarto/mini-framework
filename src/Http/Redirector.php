@@ -12,17 +12,7 @@ class Redirector
      *
      * @var Application
      */
-    protected $app;
-
-    /**
-     * Create a new redirector instance.
-     *
-     * @return void
-     */
-    public function __construct(Application $app)
-    {
-        $this->app = $app;
-    }
+    public function __construct(protected readonly Application $app) {}
 
     /**
      * Create a new redirect response to the given path.
@@ -33,7 +23,7 @@ class Redirector
      * @param  bool  $secure
      * @return RedirectResponse
      */
-    public function to($path, $status = 302, $headers = [], $secure = null)
+    public function to(string $path, int $status = 302, array $headers = [], ?bool $secure = null): RedirectResponse
     {
         $path = $this->app->make('url')->to($path, [], $secure);
 
@@ -49,7 +39,7 @@ class Redirector
      * @param  array  $headers
      * @return RedirectResponse
      */
-    public function route($route, $parameters = [], $status = 302, $headers = [])
+    public function route(string $route, mixed $parameters = [], int $status = 302, array $headers = []): RedirectResponse
     {
         $path = $this->app->make('url')->route($route, $parameters);
 
@@ -64,7 +54,7 @@ class Redirector
      * @param  array  $headers
      * @return RedirectResponse
      */
-    protected function createRedirect($path, $status, $headers)
+    protected function createRedirect(string $path, int $status, array $headers): RedirectResponse
     {
         $redirect = new RedirectResponse($path, $status, $headers);
 

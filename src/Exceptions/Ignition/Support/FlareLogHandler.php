@@ -5,6 +5,7 @@ namespace Mini\Framework\Exceptions\Ignition\Support;
 use InvalidArgumentException;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Spatie\FlareClient\Flare;
 use Spatie\FlareClient\Report;
 use Throwable;
@@ -35,13 +36,14 @@ class FlareLogHandler extends AbstractProcessingHandler
         $this->minimumReportLogLevel = $level;
     }
 
-    protected function write(array $record): void
+    #[\Override]
+    protected function write(LogRecord $record): void
     {
         if (! $this->shouldReport($record)) {
             return;
         }
         if ($this->hasException($record)) {
-            $report = $this->flare->report($record['context']['exception']);
+            $report = $this->flare->report($record->context['exception']);
 
             if ($report) {
                 $this->sentReports->add($report);
@@ -53,10 +55,10 @@ class FlareLogHandler extends AbstractProcessingHandler
         if (config('flare.send_logs_as_events')) {
             if ($this->hasValidLogLevel($record)) {
                 $this->flare->reportMessage(
-                    $record['message'],
-                    'Log '.Logger::getLevelName($record['level']),
+                    $record->message,
+                    'Log '.Logger::getLevelName($record->level),
                     function (Report $flareReport) use ($record) {
-                        foreach ($record['context'] as $key => $value) {
+                        foreach ($record->context as $key => $value) {
                             $flareReport->context($key, $value);
                         }
                     }
@@ -68,7 +70,7 @@ class FlareLogHandler extends AbstractProcessingHandler
     /**
      * @param  array<string, mixed>  $report
      */
-    protected function shouldReport(array $report): bool
+    protected function shouldReport(LogRecord $report): bool
     {
         if (! config('flare.key')) {
             return false;
@@ -80,9 +82,9 @@ class FlareLogHandler extends AbstractProcessingHandler
     /**
      * @param  array<string, mixed>  $report
      */
-    protected function hasException(array $report): bool
+    protected function hasException(LogRecord $report): bool
     {
-        $context = $report['context'];
+        $context = $report->context;
 
         return isset($context['exception']) && $context['exception'] instanceof Throwable;
     }
@@ -90,8 +92,8 @@ class FlareLogHandler extends AbstractProcessingHandler
     /**
      * @param  array<string, mixed>  $report
      */
-    protected function hasValidLogLevel(array $report): bool
+    protected function hasValidLogLevel(LogRecord $report): bool
     {
-        return $report['level'] >= $this->minimumReportLogLevel;
+        return $report->level->value >= $this->minimumReportLogLevel;
     }
 }

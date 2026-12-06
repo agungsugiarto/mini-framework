@@ -19,6 +19,7 @@ class HtmlErrorRenderer implements ErrorRendererInterface
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function render(Throwable $exception): FlattenException
     {
         $statusCode = null;

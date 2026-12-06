@@ -12,8 +12,9 @@ class TableNotFoundSolutionProvider implements HasSolutionsForThrowable
     /**
      * See https://dev.mysql.com/doc/refman/8.0/en/server-error-reference.html#error_er_bad_table_error.
      */
-    const MYSQL_BAD_TABLE_CODE = '42S02';
+    const string MYSQL_BAD_TABLE_CODE = '42S02';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof QueryException) {
@@ -28,6 +29,7 @@ class TableNotFoundSolutionProvider implements HasSolutionsForThrowable
         return $code === static::MYSQL_BAD_TABLE_CODE;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [new RunMigrationsSolution('A table was not found')];

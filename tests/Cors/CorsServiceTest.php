@@ -1,13 +1,12 @@
 <?php
 
 use Mini\Framework\Http\Middleware\Cors\CorsService;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 class CorsServiceTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_have_options(): void
     {
         $options = [
@@ -35,9 +34,7 @@ class CorsServiceTest extends TestCase
         $this->assertEquals($options['exposedHeaders'], $normalized['exposedHeaders']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_set_options(): void
     {
         $service = new CorsService;
@@ -69,9 +66,7 @@ class CorsServiceTest extends TestCase
         $this->assertEquals($options['exposedHeaders'], $normalized['exposedHeaders']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_overwrite_set_options(): void
     {
         $service = new CorsService(['allowedOrigins' => ['example.com']]);
@@ -104,9 +99,7 @@ class CorsServiceTest extends TestCase
         $this->assertEquals($options['exposedHeaders'], $normalized['exposedHeaders']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_have_no_options(): void
     {
         $service = new CorsService;
@@ -123,9 +116,7 @@ class CorsServiceTest extends TestCase
         $this->assertEquals(false, $normalized['supportsCredentials']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_have_empty_options(): void
     {
         $service = new CorsService([]);
@@ -142,36 +133,28 @@ class CorsServiceTest extends TestCase
         $this->assertEquals(false, $normalized['supportsCredentials']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_normalizes_false_exposed_headers(): void
     {
         $service = new CorsService(['exposedHeaders' => false]);
         $this->assertEquals([], $this->getOptionsFromService($service)['exposedHeaders']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_allows_null_max_age(): void
     {
         $service = new CorsService(['maxAge' => null]);
         $this->assertNull($this->getOptionsFromService($service)['maxAge']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_allows_zero_max_age(): void
     {
         $service = new CorsService(['maxAge' => 0]);
         $this->assertEquals(0, $this->getOptionsFromService($service)['maxAge']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_throws_exception_on_invalid_exposed_headers(): void
     {
         $this->expectException(TypeError::class);
@@ -180,9 +163,7 @@ class CorsServiceTest extends TestCase
         $service = new CorsService(['exposedHeaders' => true]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_throws_exception_on_invalid_origins_array(): void
     {
         $this->expectException(TypeError::class);
@@ -191,9 +172,7 @@ class CorsServiceTest extends TestCase
         $service = new CorsService(['allowedOrigins' => 'string']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_normalizes_wildcard_origins(): void
     {
         $service = new CorsService(['allowedOrigins' => ['*']]);
@@ -202,9 +181,7 @@ class CorsServiceTest extends TestCase
         $this->assertTrue($this->getOptionsFromService($service)['allowAllOrigins']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_normalizes_wildcard_headers(): void
     {
         $service = new CorsService(['allowedHeaders' => ['*']]);
@@ -213,9 +190,7 @@ class CorsServiceTest extends TestCase
         $this->assertTrue($this->getOptionsFromService($service)['allowAllHeaders']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_normalizes_wildcard_methods(): void
     {
         $service = new CorsService(['allowedMethods' => ['*']]);
@@ -224,9 +199,7 @@ class CorsServiceTest extends TestCase
         $this->assertTrue($this->getOptionsFromService($service)['allowAllMethods']);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_converts_wildcard_origin_patterns(): void
     {
         $service = new CorsService(['allowedOrigins' => ['*.mydomain.com']]);
@@ -236,9 +209,7 @@ class CorsServiceTest extends TestCase
         $this->assertEquals(['#^.*\.mydomain\.com\z#u'], $patterns);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_normalizes_underscore_options(): void
     {
         $options = [

@@ -8,6 +8,7 @@ use Spatie\FlareClient\Context\ContextProviderDetector;
 
 class LaravelContextProviderDetector implements ContextProviderDetector
 {
+    #[\Override]
     public function detectCurrentContext(): ContextProvider
     {
         if (app()->runningInConsole()) {

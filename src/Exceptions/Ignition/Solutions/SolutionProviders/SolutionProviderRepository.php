@@ -21,6 +21,7 @@ class SolutionProviderRepository implements SolutionProviderRepositoryContract
         $this->solutionProviders = Collection::make($solutionProviders);
     }
 
+    #[\Override]
     public function registerSolutionProvider(string $solutionProviderClass): SolutionProviderRepositoryContract
     {
         $this->solutionProviders->push($solutionProviderClass);
@@ -28,6 +29,7 @@ class SolutionProviderRepository implements SolutionProviderRepositoryContract
         return $this;
     }
 
+    #[\Override]
     public function registerSolutionProviders(array $solutionProviderClasses): SolutionProviderRepositoryContract
     {
         $this->solutionProviders = $this->solutionProviders->merge($solutionProviderClasses);
@@ -35,6 +37,7 @@ class SolutionProviderRepository implements SolutionProviderRepositoryContract
         return $this;
     }
 
+    #[\Override]
     public function getSolutionsForThrowable(Throwable $throwable): array
     {
         $solutions = [];
@@ -81,6 +84,7 @@ class SolutionProviderRepository implements SolutionProviderRepositoryContract
         return array_merge($solutions, $providedSolutions);
     }
 
+    #[\Override]
     public function getSolutionForClass(string $solutionClass): ?Solution
     {
         if (! class_exists($solutionClass)) {

@@ -4,9 +4,9 @@ namespace Mini\Framework\Exceptions;
 
 class HttpException extends \RuntimeException implements HttpExceptionInterface
 {
-    private $statusCode;
+    private int $statusCode;
 
-    private $headers;
+    private array $headers;
 
     public function __construct(int $statusCode, ?string $message = '', ?\Throwable $previous = null, array $headers = [], ?int $code = 0)
     {
@@ -19,6 +19,7 @@ class HttpException extends \RuntimeException implements HttpExceptionInterface
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function getStatusCode()
     {
         return $this->statusCode;
@@ -27,6 +28,7 @@ class HttpException extends \RuntimeException implements HttpExceptionInterface
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function getHeaders()
     {
         return $this->headers;

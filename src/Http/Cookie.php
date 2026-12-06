@@ -9,25 +9,25 @@ namespace Mini\Framework\Http;
  */
 class Cookie
 {
-    public const SAMESITE_NONE = 'none';
+    public const string SAMESITE_NONE = 'none';
 
-    public const SAMESITE_LAX = 'lax';
+    public const string SAMESITE_LAX = 'lax';
 
-    public const SAMESITE_STRICT = 'strict';
+    public const string SAMESITE_STRICT = 'strict';
 
-    protected $name;
+    protected string $name;
 
-    protected $value;
+    protected ?string $value;
 
-    protected $domain;
+    protected ?string $domain;
 
-    protected $expire;
+    protected int $expire;
 
-    protected $path;
+    protected string $path;
 
-    protected $secure;
+    protected ?bool $secure;
 
-    protected $httpOnly;
+    protected bool $httpOnly;
 
     private bool $raw;
 
@@ -35,11 +35,11 @@ class Cookie
 
     private bool $secureDefault = false;
 
-    private const RESERVED_CHARS_LIST = "=,; \t\r\n\v\f";
+    private const string RESERVED_CHARS_LIST = "=,; \t\r\n\v\f";
 
-    private const RESERVED_CHARS_FROM = ['=', ',', ';', ' ', "\t", "\r", "\n", "\v", "\f"];
+    private const array RESERVED_CHARS_FROM = ['=', ',', ';', ' ', "\t", "\r", "\n", "\v", "\f"];
 
-    private const RESERVED_CHARS_TO = ['%3D', '%2C', '%3B', '%20', '%09', '%0D', '%0A', '%0B', '%0C'];
+    private const array RESERVED_CHARS_TO = ['%3D', '%2C', '%3B', '%20', '%09', '%0D', '%0A', '%0B', '%0C'];
 
     public static function create(string $name, ?string $value = null, int|string|\DateTimeInterface $expire = 0, ?string $path = '/', ?string $domain = null, ?bool $secure = null, bool $httpOnly = true, bool $raw = false, ?string $sameSite = self::SAMESITE_LAX): self
     {
@@ -205,6 +205,7 @@ class Cookie
     /**
      * Returns the cookie as a string.
      */
+    #[\Override]
     public function __toString(): string
     {
         if ($this->isRaw()) {

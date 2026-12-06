@@ -90,7 +90,19 @@ return [
 
     'prefix' => env(
         'CACHE_PREFIX',
-        Str::slug(env('APP_NAME', 'lumen'), '_').'_cache'
+        Str::slug((string) env('APP_NAME', 'Mini')).'-cache-'
     ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | By default, cached values may not unserialize PHP classes. List only
+    | trusted classes here if the application intentionally caches objects.
+    |
+    */
+
+    'serializable_classes' => false,
 
 ];

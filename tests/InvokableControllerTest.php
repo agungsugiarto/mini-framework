@@ -4,6 +4,7 @@ namespace Tests\Routing;
 
 use Mini\Framework\Application;
 use Mini\Framework\Testing\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Test class to verify invokable controller functionality
@@ -20,7 +21,7 @@ class InvokableControllerTest extends TestCase
         return new Application;
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_string_invokable_controller()
     {
         $app = new Application;
@@ -34,7 +35,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(SearchController::class.'@__invoke', $routes['GET/search']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_array_invokable_controller_single_element()
     {
         $app = new Application;
@@ -48,7 +49,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(ExportController::class.'@__invoke', $routes['GET/export']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_explicit_invoke_method()
     {
         $app = new Application;
@@ -62,7 +63,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(ReportController::class.'@__invoke', $routes['GET/report']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_invokable_with_middleware()
     {
         $app = new Application;
@@ -80,7 +81,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(['auth', 'admin'], $routes['GET/admin-export']['action']['middleware']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_invokable_with_named_route()
     {
         $app = new Application;
@@ -101,7 +102,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals('/dashboard-export', $namedRoutes['dashboard.export']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_invokable_in_route_groups()
     {
         $app = new Application;
@@ -129,7 +130,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(['api'], $routes['GET/api/v1/report']['action']['middleware']);
     }
 
-    /** @test */
+    #[Test]
     public function it_maintains_backward_compatibility_with_explicit_method()
     {
         $app = new Application;
@@ -146,7 +147,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals('UserController@show', $routes['GET/old-style']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_invokable_with_namespace_groups()
     {
         $app = new Application;
@@ -172,7 +173,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(ProfileController::class.'@__invoke', $routes['GET/profile']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_handles_namespace_with_invokable_and_middleware()
     {
         $app = new Application;
@@ -212,7 +213,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals(['auth', 'admin', 'export'], $routes['POST/admin/export']['action']['middleware']);
     }
 
-    /** @test */
+    #[Test]
     public function it_distinguishes_between_string_and_class_names_in_namespace()
     {
         $app = new Application;
@@ -248,7 +249,7 @@ class InvokableControllerTest extends TestCase
         $this->assertEquals('App\\Controllers\\MixedController@__invoke', $routes['PUT/mixed-controller']['action']['uses']);
     }
 
-    /** @test */
+    #[Test]
     public function it_supports_nested_namespace_groups_with_invokable()
     {
         $app = new Application;

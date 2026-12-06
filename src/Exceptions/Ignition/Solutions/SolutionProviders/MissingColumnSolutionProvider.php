@@ -12,8 +12,9 @@ class MissingColumnSolutionProvider implements HasSolutionsForThrowable
     /**
      * See https://dev.mysql.com/doc/refman/8.0/en/server-error-reference.html#error_er_bad_field_error.
      */
-    const MYSQL_BAD_FIELD_CODE = '42S22';
+    const string MYSQL_BAD_FIELD_CODE = '42S22';
 
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         if (! $throwable instanceof QueryException) {
@@ -28,6 +29,7 @@ class MissingColumnSolutionProvider implements HasSolutionsForThrowable
         return $code === static::MYSQL_BAD_FIELD_CODE;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [new RunMigrationsSolution('A column was not found')];

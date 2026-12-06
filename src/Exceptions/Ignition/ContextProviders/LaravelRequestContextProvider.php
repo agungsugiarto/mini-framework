@@ -67,6 +67,7 @@ class LaravelRequestContextProvider extends RequestContextProvider
     }
 
     /** @return array<int, mixed> */
+    #[\Override]
     public function toArray(): array
     {
         $properties = parent::toArray();

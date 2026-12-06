@@ -10,11 +10,13 @@ use Throwable;
 
 class UndefinedLivewireMethodSolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         return $throwable instanceof MethodNotFoundException;
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         ['methodName' => $methodName, 'component' => $component] = $this->getMethodAndComponent($throwable);

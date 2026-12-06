@@ -9,11 +9,13 @@ use Throwable;
 
 class MissingMixManifestSolutionProvider implements HasSolutionsForThrowable
 {
+    #[\Override]
     public function canSolve(Throwable $throwable): bool
     {
         return Str::startsWith($throwable->getMessage(), 'Mix manifest not found');
     }
 
+    #[\Override]
     public function getSolutions(Throwable $throwable): array
     {
         return [

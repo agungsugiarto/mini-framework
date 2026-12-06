@@ -37,6 +37,7 @@ use Spatie\Ignition\Ignition;
 
 class IgnitionServiceProvider extends ServiceProvider
 {
+    #[\Override]
     public function register(): void
     {
         $this->registerConfig();
