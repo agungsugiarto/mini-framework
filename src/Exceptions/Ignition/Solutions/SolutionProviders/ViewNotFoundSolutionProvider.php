@@ -4,6 +4,7 @@ namespace Mini\Framework\Exceptions\Ignition\Solutions\SolutionProviders;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\View;
+use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
 use Mini\Framework\Exceptions\Ignition\Exceptions\ViewException;
 use Mini\Framework\Exceptions\Ignition\Support\StringComparator;
@@ -61,7 +62,7 @@ class ViewNotFoundSolutionProvider implements HasSolutionsForThrowable
     /** @return array<int, string> */
     protected function getAllViews(): array
     {
-        /** @var \Illuminate\View\FileViewFinder $fileViewFinder */
+        /** @var FileViewFinder $fileViewFinder */
         $fileViewFinder = View::getFinder();
 
         $extensions = $fileViewFinder->getExtensions();

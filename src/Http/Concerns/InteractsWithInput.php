@@ -3,6 +3,8 @@
 namespace Mini\Framework\Http\Concerns;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Psr\Http\Message\UploadedFileInterface;
 use stdClass;
@@ -12,15 +14,11 @@ trait InteractsWithInput
 {
     /**
      * The decoded JSON content for the request.
-     *
-     * @var array|null
      */
     protected ?array $json = null;
 
     /**
      * Get the bearer token from the request headers.
-     *
-     * @return string|null
      */
     public function bearerToken(): ?string
     {
@@ -37,9 +35,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a given input item key.
-     *
-     * @param  string|array  $key
-     * @return bool
      */
     public function exists(array|string $key): bool
     {
@@ -48,9 +43,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a given input item key.
-     *
-     * @param  string|array  $key
-     * @return bool
      */
     public function has(array|string $key): bool
     {
@@ -69,9 +61,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains any of the given inputs.
-     *
-     * @param  string|array  $keys
-     * @return bool
      */
     public function hasAny(array|string $keys): bool
     {
@@ -85,7 +74,6 @@ trait InteractsWithInput
     /**
      * Apply the callback if the request contains the given input item key.
      *
-     * @param  string  $key
      * @return $this|mixed
      */
     public function whenHas(string $key, callable $callback, ?callable $default = null): mixed
@@ -103,9 +91,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a non-empty value for an input item.
-     *
-     * @param  string|array  $key
-     * @return bool
      */
     public function filled(array|string $key): bool
     {
@@ -122,9 +107,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains an empty value for an input item.
-     *
-     * @param  string|array  $key
-     * @return bool
      */
     public function isNotFilled(array|string $key): bool
     {
@@ -141,9 +123,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a non-empty value for any of the given inputs.
-     *
-     * @param  string|array  $keys
-     * @return bool
      */
     public function anyFilled(array|string $keys): bool
     {
@@ -161,7 +140,6 @@ trait InteractsWithInput
     /**
      * Apply the callback if the request contains a non-empty value for the given input item key.
      *
-     * @param  string  $key
      * @return $this|mixed
      */
     public function whenFilled(string $key, callable $callback, ?callable $default = null): mixed
@@ -179,9 +157,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the request is missing a given input item key.
-     *
-     * @param  string|array  $key
-     * @return bool
      */
     public function missing(array|string $key): bool
     {
@@ -192,9 +167,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the given input key is an empty string for "has".
-     *
-     * @param  string  $key
-     * @return bool
      */
     protected function isEmptyString(string $key): bool
     {
@@ -205,8 +177,6 @@ trait InteractsWithInput
 
     /**
      * Get the keys for all of the input and files.
-     *
-     * @return array
      */
     public function keys(): array
     {
@@ -217,10 +187,6 @@ trait InteractsWithInput
      * Retrieve input as a boolean value.
      *
      * Returns true when value is "1", "true", "on", and "yes". Otherwise, returns false.
-     *
-     * @param  string|null  $key
-     * @param  bool  $default
-     * @return bool
      */
     public function boolean(?string $key = null, bool $default = false): bool
     {
@@ -229,13 +195,8 @@ trait InteractsWithInput
 
     /**
      * Retrieve input from the request as a Carbon instance.
-     *
-     * @param  string  $key
-     * @param  string|null  $format
-     * @param  string|null  $tz
-     * @return \Illuminate\Support\Carbon|null
      */
-    public function date(string $key, ?string $format = null, ?string $tz = null): ?\Illuminate\Support\Carbon
+    public function date(string $key, ?string $format = null, ?string $tz = null): ?Carbon
     {
         if ($this->isNotFilled($key)) {
             return null;
@@ -250,11 +211,8 @@ trait InteractsWithInput
 
     /**
      * Retrieve input from the request as a collection.
-     *
-     * @param  array|string|null  $key
-     * @return \Illuminate\Support\Collection
      */
-    public function collect(array|string|null $key = null): \Illuminate\Support\Collection
+    public function collect(array|string|null $key = null): Collection
     {
         return collect(is_array($key) ? $this->only($key) : $this->input($key));
     }
@@ -263,7 +221,6 @@ trait InteractsWithInput
      * Get a subset containing the provided keys with values from the input data.
      *
      * @param  array|mixed  $keys
-     * @return array
      */
     public function only(mixed $keys): array
     {
@@ -288,7 +245,6 @@ trait InteractsWithInput
      * Get all of the input except for a specified array of items.
      *
      * @param  array|mixed  $keys
-     * @return array
      */
     public function except(mixed $keys): array
     {
@@ -311,7 +267,6 @@ trait InteractsWithInput
      * Order of precedence: PATH (routing placeholders or custom attributes), GET, POST
      *
      * @param  mixed  $default  The default value if the parameter key does not exist
-     * @return mixed
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -333,7 +288,6 @@ trait InteractsWithInput
     /**
      * Retrieve a request payload item from the request.
      *
-     * @param  string|null  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -344,10 +298,6 @@ trait InteractsWithInput
 
     /**
      * Retrieve an input item from the request.
-     *
-     * @param  string|null  $key
-     * @param  mixed  $default
-     * @return mixed
      */
     public function input(?string $key = null, mixed $default = null): mixed
     {
@@ -359,8 +309,6 @@ trait InteractsWithInput
     /**
      * Get the JSON payload for the request.
      *
-     * @param  string|null  $key
-     * @param  mixed  $default
      * @return array|mixed
      */
     public function json(?string $key = null, mixed $default = null): mixed
@@ -380,7 +328,6 @@ trait InteractsWithInput
      * Get all of the input and files for the request.
      *
      * @param  array|mixed|null  $keys
-     * @return array
      */
     public function all(mixed $keys = null): array
     {
@@ -402,7 +349,6 @@ trait InteractsWithInput
     /**
      * Retrieve a query string item from the request.
      *
-     * @param  string|null  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -413,9 +359,6 @@ trait InteractsWithInput
 
     /**
      * Determine if a cookie is set on the request.
-     *
-     * @param  string  $key
-     * @return bool
      */
     public function hasCookie(string $key): bool
     {
@@ -425,7 +368,6 @@ trait InteractsWithInput
     /**
      * Retrieve a cookie from the request.
      *
-     * @param  string|null  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -437,7 +379,6 @@ trait InteractsWithInput
     /**
      * Retrieve a server variable from the request.
      *
-     * @param  string|null  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -448,9 +389,6 @@ trait InteractsWithInput
 
     /**
      * Determine if the uploaded data contains a file.
-     *
-     * @param  string  $key
-     * @return bool
      */
     public function hasFile(string $key): bool
     {
@@ -469,9 +407,6 @@ trait InteractsWithInput
 
     /**
      * Check that the given file is a valid file instance.
-     *
-     * @param  mixed  $file
-     * @return bool
      */
     protected function isValidFile(mixed $file): bool
     {
@@ -481,8 +416,6 @@ trait InteractsWithInput
     /**
      * Retrieve a file from the request.
      *
-     * @param  string|null  $key
-     * @param  mixed  $default
      * @return UploadedFileInterface|UploadedFileInterface[]|array|null
      */
     public function file(?string $key = null, mixed $default = null): mixed
@@ -494,7 +427,6 @@ trait InteractsWithInput
      * Retrieve a parameter item from a given source.
      *
      * @param  string  $source  the source is getServerParams, getCookieParams, getQueryParams and getParsedBody
-     * @param  string  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -509,8 +441,6 @@ trait InteractsWithInput
 
     /**
      * Get the input source for the request.
-     *
-     * @return array
      */
     protected function getInputSource(): array
     {
@@ -524,7 +454,6 @@ trait InteractsWithInput
     /**
      * Dump the request items and end the script.
      *
-     * @param  mixed  $keys
      * @return void
      */
     public function dd(mixed ...$keys): never
@@ -537,7 +466,6 @@ trait InteractsWithInput
     /**
      * Dump the items.
      *
-     * @param  mixed  $keys
      * @return $this
      */
     public function dump(mixed $keys = []): static

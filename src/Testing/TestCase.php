@@ -5,6 +5,7 @@ namespace Mini\Framework\Testing;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\View\Component;
 use Mini\Framework\Application;
@@ -18,22 +19,16 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * The application instance.
-     *
-     * @var \Mini\Framework\Application
      */
     protected ?Application $app = null;
 
     /**
      * The base URL to use while testing the application.
-     *
-     * @var string
      */
     protected string $baseUrl = 'http://localhost';
 
     /**
      * The callbacks that should be run before the application is destroyed.
-     *
-     * @var array
      */
     protected array $beforeApplicationDestroyedCallbacks = [];
 
@@ -46,7 +41,7 @@ abstract class TestCase extends BaseTestCase
      *
      * Needs to be implemented by subclasses.
      *
-     * @return \Mini\Framework\Application
+     * @return Application
      */
     abstract public function createApplication();
 
@@ -241,7 +236,7 @@ abstract class TestCase extends BaseTestCase
     {
         $events = is_array($events) ? $events : func_get_args();
 
-        $mock = Mockery::spy(\Illuminate\Contracts\Events\Dispatcher::class);
+        $mock = Mockery::spy(Dispatcher::class);
 
         $mock->shouldReceive('dispatch')->andReturnUsing(function ($called) use (&$events) {
             foreach ($events as $key => $event) {
@@ -273,7 +268,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function withoutEvents()
     {
-        $mock = Mockery::mock(\Illuminate\Contracts\Events\Dispatcher::class);
+        $mock = Mockery::mock(Dispatcher::class);
 
         $mock->shouldReceive('dispatch');
 

@@ -10,6 +10,13 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Contracts\Broadcasting\Factory;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Filesystem\Cloud;
+use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseServiceProvider;
 use Illuminate\Database\MigrationServiceProvider;
 use Illuminate\Encryption\EncryptionServiceProvider;
@@ -20,9 +27,20 @@ use Illuminate\Hashing\HashServiceProvider;
 use Illuminate\Log\LogManager;
 use Illuminate\Pagination\PaginationServiceProvider;
 use Illuminate\Queue\QueueServiceProvider;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\RedisManager;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Composer;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Translation\TranslationServiceProvider;
@@ -35,6 +53,7 @@ use Mini\Framework\Http\Middleware\StartSession;
 use Mini\Framework\Providers\CorsServiceProvider;
 use Mini\Framework\Routing\Router;
 use Mini\Framework\Validation\ValidationServiceProvider;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,64 +65,46 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Indicates if the class aliases have been registered.
-     *
-     * @var bool
      */
     protected static bool $aliasesRegistered = false;
 
     /**
      * The base path of the application installation.
-     *
-     * @var string
      */
     protected ?string $basePath;
 
     /**
      * All of the loaded configuration files.
-     *
-     * @var array
      */
     protected array $loadedConfigurations = [];
 
     /**
      * Indicates if the application has "booted".
-     *
-     * @var bool
      */
     protected bool $booted = false;
 
     /**
      * The loaded service providers.
-     *
-     * @var array
      */
     protected array $loadedProviders = [];
 
     /**
      * The service binding methods that have been executed.
-     *
-     * @var array
      */
     protected array $ranServiceBinders = [];
 
     /**
      * The custom storage path defined by the developer.
-     *
-     * @var string
      */
     protected ?string $storagePath = null;
 
     /**
      * The application namespace.
-     *
-     * @var string
      */
     protected ?string $namespace = null;
 
     /**
      * The Router instance.
-     *
-     * @var Router|null
      */
     public ?Router $router = null;
 
@@ -117,7 +118,6 @@ class Application extends Container implements RequestHandlerInterface
     /**
      * Create a new Mini application instance.
      *
-     * @param  string|null  $basePath
      * @return void
      */
     public function __construct(?string $basePath = null)
@@ -131,8 +131,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Bootstrap the application container.
-     *
-     * @return void
      */
     protected function bootstrapContainer(): void
     {
@@ -150,8 +148,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Bootstrap the router instance.
-     *
-     * @return void
      */
     public function bootstrapRouter(): void
     {
@@ -160,8 +156,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the version number of the application.
-     *
-     * @return string
      */
     public function version(): string
     {
@@ -170,8 +164,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the application is currently down for maintenance.
-     *
-     * @return bool
      */
     public function isDownForMaintenance(): bool
     {
@@ -205,8 +197,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the application is in the local environment.
-     *
-     * @return bool
      */
     public function isLocal(): bool
     {
@@ -215,8 +205,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the application is in the production environment.
-     *
-     * @return bool
      */
     public function isProduction(): bool
     {
@@ -225,8 +213,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the given service provider is loaded.
-     *
-     * @return bool
      */
     public function providerIsLoaded(string $provider): bool
     {
@@ -237,7 +223,6 @@ class Application extends Container implements RequestHandlerInterface
      * Register a service provider with the application.
      *
      * @param  ServiceProvider|string  $provider
-     * @return void
      */
     public function register($provider): void
     {
@@ -264,7 +249,6 @@ class Application extends Container implements RequestHandlerInterface
      * Register a deferred provider and service.
      *
      * @param  string  $provider
-     * @return void
      */
     public function registerDeferredProvider($provider): void
     {
@@ -289,8 +273,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Boot the given service provider.
-     *
-     * @return mixed
      */
     protected function bootProvider(ServiceProvider $provider): mixed
     {
@@ -305,7 +287,6 @@ class Application extends Container implements RequestHandlerInterface
      * Resolve the given type from the container.
      *
      * @param  string  $abstract
-     * @return mixed
      */
     #[\Override]
     public function make($abstract, array $parameters = []): mixed
@@ -325,8 +306,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerBroadcastingBindings(): void
     {
@@ -341,8 +320,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerBusBindings(): void
     {
@@ -355,8 +332,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerCacheBindings(): void
     {
@@ -370,8 +345,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerComposerBindings(): void
     {
@@ -382,8 +355,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerConfigBindings(): void
     {
@@ -394,8 +365,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerDatabaseBindings(): void
     {
@@ -413,8 +382,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerEncrypterBindings(): void
     {
@@ -425,8 +392,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerEventBindings(): void
     {
@@ -439,8 +404,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerFilesBindings(): void
     {
@@ -451,8 +414,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerFilesystemBindings(): void
     {
@@ -469,8 +430,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerHashBindings(): void
     {
@@ -483,8 +442,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerLogBindings(): void
     {
@@ -497,8 +454,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerQueueBindings(): void
     {
@@ -512,8 +467,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerRouterBindings(): void
     {
@@ -524,8 +477,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerSessionBindings(): void
     {
@@ -551,8 +502,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerTranslationBindings(): void
     {
@@ -569,8 +518,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the path to the application's language files.
-     *
-     * @return string
      */
     protected function getLanguagePath(): string
     {
@@ -583,8 +530,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerUrlGeneratorBindings(): void
     {
@@ -595,8 +540,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerValidatorBindings(): void
     {
@@ -609,8 +552,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerViewBindings(): void
     {
@@ -621,8 +562,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register container bindings for the application.
-     *
-     * @return void
      */
     protected function registerCorsServiceBindings(): void
     {
@@ -632,11 +571,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Configure and load the given component and provider.
-     *
-     * @param  string  $config
-     * @param  array|string  $providers
-     * @param  string|null  $return
-     * @return mixed
      */
     public function loadComponent(string $config, array|string $providers, ?string $return = null): mixed
     {
@@ -651,9 +585,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Load a configuration file into the application.
-     *
-     * @param  string  $name
-     * @return void
      */
     public function configure(string $name): void
     {
@@ -674,9 +605,6 @@ class Application extends Container implements RequestHandlerInterface
      * Get the path to the given configuration file.
      *
      * If no name is provided, then we'll return the path to the config folder.
-     *
-     * @param  string|null  $name
-     * @return string
      */
     public function getConfigurationPath(?string $name = null): ?string
     {
@@ -701,10 +629,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register the facades for the application.
-     *
-     * @param  bool  $aliases
-     * @param  array  $userAliases
-     * @return void
      */
     public function withFacades(bool $aliases = true, array $userAliases = []): void
     {
@@ -717,22 +641,19 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register the aliases for the application.
-     *
-     * @param  array  $userAliases
-     * @return void
      */
     public function withAliases(array $userAliases = []): void
     {
         $defaults = [
-            \Illuminate\Support\Facades\Cache::class => 'Cache',
-            \Illuminate\Support\Facades\DB::class => 'DB',
-            \Illuminate\Support\Facades\Event::class => 'Event',
-            \Illuminate\Support\Facades\Log::class => 'Log',
-            \Illuminate\Support\Facades\Queue::class => 'Queue',
-            \Illuminate\Support\Facades\Schema::class => 'Schema',
-            \Illuminate\Support\Facades\Storage::class => 'Storage',
-            \Illuminate\Support\Facades\URL::class => 'URL',
-            \Illuminate\Support\Facades\Validator::class => 'Validator',
+            Cache::class => 'Cache',
+            DB::class => 'DB',
+            Event::class => 'Event',
+            Log::class => 'Log',
+            Queue::class => 'Queue',
+            Schema::class => 'Schema',
+            Storage::class => 'Storage',
+            URL::class => 'URL',
+            Validator::class => 'Validator',
         ];
 
         if (! static::$aliasesRegistered) {
@@ -750,8 +671,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Load the Eloquent library for the application.
-     *
-     * @return void
      */
     public function withEloquent(): void
     {
@@ -760,8 +679,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the path to the application "app" directory.
-     *
-     * @return string
      */
     public function path(): string
     {
@@ -770,9 +687,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the base path for the application.
-     *
-     * @param  string  $path
-     * @return string
      */
     public function basePath(string $path = ''): string
     {
@@ -791,9 +705,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the path to the application configuration files.
-     *
-     * @param  string  $path
-     * @return string
      */
     public function configPath(string $path = ''): string
     {
@@ -802,9 +713,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the path to the database directory.
-     *
-     * @param  string  $path
-     * @return string
      */
     public function databasePath(string $path = ''): string
     {
@@ -813,9 +721,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the path to the language files.
-     *
-     * @param  string  $path
-     * @return string
      */
     public function langPath(string $path = ''): string
     {
@@ -824,9 +729,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the storage path for the application.
-     *
-     * @param  string|null  $path
-     * @return string
      */
     public function storagePath(?string $path = ''): string
     {
@@ -836,7 +738,6 @@ class Application extends Container implements RequestHandlerInterface
     /**
      * Set the storage directory.
      *
-     * @param  string  $path
      * @return $this
      */
     public function useStoragePath(string $path): static
@@ -852,7 +753,6 @@ class Application extends Container implements RequestHandlerInterface
      * Get the path to the resources directory.
      *
      * @param  string|null  $path
-     * @return string
      */
     public function resourcePath(string $path = ''): string
     {
@@ -861,8 +761,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the application events are cached.
-     *
-     * @return bool
      */
     public function eventsAreCached(): bool
     {
@@ -871,8 +769,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if the application is running in the console.
-     *
-     * @return bool
      */
     public function runningInConsole(): bool
     {
@@ -881,8 +777,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if we are running unit tests.
-     *
-     * @return bool
      */
     public function runningUnitTests(): bool
     {
@@ -891,9 +785,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Prepare the application to execute a console command.
-     *
-     * @param  bool  $aliases
-     * @return void
      */
     public function prepareForConsoleCommand(bool $aliases = true): void
     {
@@ -911,7 +802,6 @@ class Application extends Container implements RequestHandlerInterface
     /**
      * Get the application namespace.
      *
-     * @return string
      *
      * @throws RuntimeException
      */
@@ -936,8 +826,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Flush the container of all bindings and resolved instances.
-     *
-     * @return void
      */
     #[\Override]
     public function flush(): void
@@ -963,8 +851,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the current application locale.
-     *
-     * @return string
      */
     public function getLocale(): string
     {
@@ -973,8 +859,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Get the current application fallback locale.
-     *
-     * @return string
      */
     public function getFallbackLocale(): string
     {
@@ -983,9 +867,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Set the current application locale.
-     *
-     * @param  string  $locale
-     * @return void
      */
     public function setLocale(string $locale): void
     {
@@ -995,9 +876,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Determine if application locale is the given locale.
-     *
-     * @param  string  $locale
-     * @return bool
      */
     public function isLocale(string $locale): bool
     {
@@ -1007,7 +885,6 @@ class Application extends Container implements RequestHandlerInterface
     /**
      * Register a terminating callback with the application.
      *
-     * @param  callable|string  $callback
      * @return $this
      */
     public function terminating(callable|string $callback): static
@@ -1019,8 +896,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Terminate the application.
-     *
-     * @return void
      */
     public function terminate(): void
     {
@@ -1035,38 +910,36 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * Register the core container aliases.
-     *
-     * @return void
      */
     protected function registerContainerAliases(): void
     {
         $this->aliases = [
             \Illuminate\Contracts\Foundation\Application::class => 'app',
             \Illuminate\Contracts\Cache\Factory::class => 'cache',
-            \Illuminate\Contracts\Cache\Repository::class => 'cache.store',
+            Repository::class => 'cache.store',
             \Illuminate\Contracts\Config\Repository::class => 'config',
             ConfigRepository::class => 'config',
             Container::class => 'app',
             \Illuminate\Contracts\Container\Container::class => 'app',
-            \Illuminate\Database\ConnectionResolverInterface::class => 'db',
-            \Illuminate\Database\DatabaseManager::class => 'db',
-            \Illuminate\Contracts\Encryption\Encrypter::class => 'encrypter',
+            ConnectionResolverInterface::class => 'db',
+            DatabaseManager::class => 'db',
+            Encrypter::class => 'encrypter',
             \Illuminate\Contracts\Events\Dispatcher::class => 'events',
             \Illuminate\Contracts\Filesystem\Factory::class => 'filesystem',
             \Illuminate\Contracts\Filesystem\Filesystem::class => 'filesystem.disk',
-            \Illuminate\Contracts\Filesystem\Cloud::class => 'filesystem.cloud',
-            \Illuminate\Contracts\Hashing\Hasher::class => 'hash',
+            Cloud::class => 'filesystem.cloud',
+            Hasher::class => 'hash',
             'log' => LoggerInterface::class,
             \Illuminate\Contracts\Queue\Factory::class => 'queue',
             \Illuminate\Contracts\Queue\Queue::class => 'queue.connection',
-            \Illuminate\Redis\RedisManager::class => 'redis',
+            RedisManager::class => 'redis',
             \Illuminate\Contracts\Redis\Factory::class => 'redis',
-            \Illuminate\Redis\Connections\Connection::class => 'redis.connection',
+            Connection::class => 'redis.connection',
             \Illuminate\Contracts\Redis\Connection::class => 'redis.connection',
-            'request' => \Psr\Http\Message\ServerRequestInterface::class,
+            'request' => ServerRequestInterface::class,
             Router::class => 'router',
             SessionManager::class => 'session',
-            \Illuminate\Contracts\Translation\Translator::class => 'translator',
+            Translator::class => 'translator',
             Routing\UrlGenerator::class => 'url',
             \Illuminate\Contracts\Validation\Factory::class => 'validator',
             \Illuminate\Contracts\View\Factory::class => 'view',
@@ -1075,8 +948,6 @@ class Application extends Container implements RequestHandlerInterface
 
     /**
      * The available container bindings and their respective load methods.
-     *
-     * @var array
      */
     public array $availableBindings = [
         Broadcaster::class => 'registerBroadcastingBindings',
@@ -1085,23 +956,23 @@ class Application extends Container implements RequestHandlerInterface
         'cache' => 'registerCacheBindings',
         'cache.store' => 'registerCacheBindings',
         \Illuminate\Contracts\Cache\Factory::class => 'registerCacheBindings',
-        \Illuminate\Contracts\Cache\Repository::class => 'registerCacheBindings',
+        Repository::class => 'registerCacheBindings',
         'composer' => 'registerComposerBindings',
         'config' => 'registerConfigBindings',
         'db' => 'registerDatabaseBindings',
         'filesystem' => 'registerFilesystemBindings',
         'filesystem.cloud' => 'registerFilesystemBindings',
         'filesystem.disk' => 'registerFilesystemBindings',
-        \Illuminate\Contracts\Filesystem\Cloud::class => 'registerFilesystemBindings',
+        Cloud::class => 'registerFilesystemBindings',
         \Illuminate\Contracts\Filesystem\Filesystem::class => 'registerFilesystemBindings',
         \Illuminate\Contracts\Filesystem\Factory::class => 'registerFilesystemBindings',
         'encrypter' => 'registerEncrypterBindings',
-        \Illuminate\Contracts\Encryption\Encrypter::class => 'registerEncrypterBindings',
+        Encrypter::class => 'registerEncrypterBindings',
         'events' => 'registerEventBindings',
         \Illuminate\Contracts\Events\Dispatcher::class => 'registerEventBindings',
         'files' => 'registerFilesBindings',
         'hash' => 'registerHashBindings',
-        \Illuminate\Contracts\Hashing\Hasher::class => 'registerHashBindings',
+        Hasher::class => 'registerHashBindings',
         'log' => 'registerLogBindings',
         LoggerInterface::class => 'registerLogBindings',
         'queue' => 'registerQueueBindings',

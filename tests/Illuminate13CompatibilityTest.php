@@ -1,5 +1,6 @@
 <?php
 
+use Mini\Framework\Exceptions\Handler;
 use Mini\Framework\Exceptions\Ignition\Recorders\DumpRecorder\HtmlDumper;
 use Mini\Framework\Exceptions\Ignition\Support\FlareLogHandler;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,13 +22,13 @@ class Illuminate13CompatibilityTest extends TestCase
     public function it_preserves_legacy_exception_handler_property_overrides(): void
     {
         $this->assertInstanceOf(
-            Mini\Framework\Exceptions\Handler::class,
+            Handler::class,
             new LegacyApplicationExceptionHandler
         );
     }
 }
 
-class LegacyApplicationExceptionHandler extends Mini\Framework\Exceptions\Handler
+class LegacyApplicationExceptionHandler extends Handler
 {
     protected $dontReport = [];
 }

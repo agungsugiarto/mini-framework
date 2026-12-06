@@ -1,23 +1,35 @@
 <?php
 
+use FastRoute\DataGenerator\GroupCountBased;
+use FastRoute\RouteCollector;
+use FastRoute\RouteParser\Std;
+use Illuminate\Bus\Dispatcher;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\View\ViewServiceProvider;
 use Laminas\Diactoros\Response;
 use Laminas\Diactoros\Response\TextResponse;
 use Laminas\Diactoros\StreamFactory;
 use Mini\Framework\Application;
 use Mini\Framework\Console\ConsoleServiceProvider;
+use Mini\Framework\Console\Kernel;
+use Mini\Framework\Http\Middleware\StartSession;
 use Mini\Framework\Http\ServerRequest;
 use Mini\Framework\Http\ServerRequestFactory;
+use Mini\Framework\Routing\Controller;
 use Mini\Framework\Validation\Factory;
-use Tests\Support\RestoresGlobalHandlers;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
+use Tests\Support\RestoresGlobalHandlers;
 
 class FullApplicationTest extends TestCase
 {
@@ -422,7 +434,7 @@ class FullApplicationTest extends TestCase
     public function test_application_boots_only_once()
     {
         $app = new Application;
-        $provider = new class($app) extends Illuminate\Support\ServiceProvider
+        $provider = new class($app) extends ServiceProvider
         {
             public $bootCount = 0;
 
@@ -452,7 +464,7 @@ class FullApplicationTest extends TestCase
 
     public function test_using_custom_dispatcher()
     {
-        $routes = new FastRoute\RouteCollector(new FastRoute\RouteParser\Std, new FastRoute\DataGenerator\GroupCountBased);
+        $routes = new RouteCollector(new Std, new GroupCountBased);
 
         $routes->addRoute('GET', '/', [function () {
             return 'Hello World';
@@ -778,7 +790,7 @@ class FullApplicationTest extends TestCase
     {
         $app = new Application;
 
-        $mock = m::mock(Illuminate\Bus\Dispatcher::class);
+        $mock = m::mock(Dispatcher::class);
 
         $app->instance(Illuminate\Contracts\Bus\Dispatcher::class, $mock);
 
@@ -827,7 +839,7 @@ class FullApplicationTest extends TestCase
         $app->instance(ExceptionHandler::class, $mock = m::mock('Mini\Framework\Exceptions\Handler[report]'));
         $mock->shouldIgnoreMissing();
 
-        $kernel = $app[Mini\Framework\Console\Kernel::class];
+        $kernel = $app[Kernel::class];
 
         (fn () => $kernel->getArtisan())->call($kernel)->resolveCommands(
             SendEmails::class,
@@ -882,7 +894,7 @@ class FullApplicationTest extends TestCase
         // Bind the session manager to the container
         $app->instance('Illuminate\Session\SessionManager', $sessionManager);
 
-        $app->middleware([Mini\Framework\Http\Middleware\StartSession::class]);
+        $app->middleware([StartSession::class]);
 
         $app->router->get('/', function () {
             return 'Hello World';
@@ -904,7 +916,7 @@ class FullApplicationTest extends TestCase
 
         $app->instance('Illuminate\Session\SessionManager', $sessionManager);
 
-        $app->middleware([Mini\Framework\Http\Middleware\StartSession::class]);
+        $app->middleware([StartSession::class]);
 
         $app->router->get('/', function () {
             return 'Session Not Configured';
@@ -930,7 +942,7 @@ class FullApplicationTest extends TestCase
 
         $app->instance('Illuminate\Session\SessionManager', $sessionManager);
 
-        $app->middleware([Mini\Framework\Http\Middleware\StartSession::class]);
+        $app->middleware([StartSession::class]);
 
         $app->router->get('/', function () {
             return 'Minimal Session Test';
@@ -1073,9 +1085,9 @@ class FullApplicationTest extends TestCase
         $app = new Application;
 
         // Create a conditional middleware inline
-        $conditionalMiddleware = new class implements Psr\Http\Server\MiddlewareInterface
+        $conditionalMiddleware = new class implements MiddlewareInterface
         {
-            public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+            public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 // Check if request has special header
                 if ($request->hasHeader('X-Special-Request')) {
@@ -1123,7 +1135,7 @@ class FullApplicationTest extends TestCase
         $terminationLog = [];
 
         // Create a terminable middleware that logs termination
-        $terminableMiddleware = new class($terminationLog) implements Psr\Http\Server\MiddlewareInterface
+        $terminableMiddleware = new class($terminationLog) implements MiddlewareInterface
         {
             private $log;
 
@@ -1132,7 +1144,7 @@ class FullApplicationTest extends TestCase
                 $this->log = &$log;
             }
 
-            public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+            public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 $this->log[] = 'process';
 
@@ -1197,7 +1209,7 @@ class FullApplicationTest extends TestCase
         $terminationLog = [];
 
         // Create a terminable middleware that logs both process and terminate calls
-        $terminableMiddleware = new class($terminationLog) implements Psr\Http\Server\MiddlewareInterface
+        $terminableMiddleware = new class($terminationLog) implements MiddlewareInterface
         {
             private $log;
 
@@ -1206,7 +1218,7 @@ class FullApplicationTest extends TestCase
                 $this->log = &$log;
             }
 
-            public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+            public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
             {
                 $this->log[] = 'middleware-process';
                 $response = $handler->handle($request);
@@ -1321,12 +1333,12 @@ class FullApplicationTest extends TestCase
 
 class LumenTestService {}
 
-class LumenTestServiceProvider extends Illuminate\Support\ServiceProvider
+class LumenTestServiceProvider extends ServiceProvider
 {
     public function register() {}
 }
 
-class LumenBootableTestServiceProvider extends Illuminate\Support\ServiceProvider
+class LumenBootableTestServiceProvider extends ServiceProvider
 {
     public $booted = false;
 
@@ -1349,7 +1361,7 @@ class LumenTestController
     }
 }
 
-class LumenTestControllerWithMiddleware extends Mini\Framework\Routing\Controller
+class LumenTestControllerWithMiddleware extends Controller
 {
     public function __construct(LumenTestService $service)
     {
@@ -1362,17 +1374,17 @@ class LumenTestControllerWithMiddleware extends Mini\Framework\Routing\Controlle
     }
 }
 
-class MiniTestMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         return new TextResponse('Middleware');
     }
 }
 
-class MiniTestPlainMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestPlainMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $response = $handler->handle($request);
         $_SERVER['__middleware.response'] = $response instanceof Response;
@@ -1381,9 +1393,9 @@ class MiniTestPlainMiddleware implements Psr\Http\Server\MiddlewareInterface
     }
 }
 
-class MiniTestBeforeMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestBeforeMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Before logic - add a header to the request
         $request = $request->withHeader('X-Before-Middleware', 'executed');
@@ -1396,9 +1408,9 @@ class MiniTestBeforeMiddleware implements Psr\Http\Server\MiddlewareInterface
     }
 }
 
-class MiniTestModifyRequestMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestModifyRequestMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Modify request before passing to handler
         $request = $request->withAttribute('middleware-data', 'modified-by-middleware');
@@ -1407,9 +1419,9 @@ class MiniTestModifyRequestMiddleware implements Psr\Http\Server\MiddlewareInter
     }
 }
 
-class MiniTestModifyResponseMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestModifyResponseMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Get response from handler
         $response = $handler->handle($request);
@@ -1423,7 +1435,7 @@ class MiniTestModifyResponseMiddleware implements Psr\Http\Server\MiddlewareInte
     }
 }
 
-class MiniTestParameterizedMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestParameterizedMiddleware implements MiddlewareInterface
 {
     private $parameter1;
 
@@ -1435,7 +1447,7 @@ class MiniTestParameterizedMiddleware implements Psr\Http\Server\MiddlewareInter
         $this->parameter2 = $parameter2;
     }
 
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         return new TextResponse("Middleware - {$this->parameter1} - {$this->parameter2}");
     }
@@ -1451,7 +1463,7 @@ class LumenTestAction
 
 class LumenTestApplication extends Application
 {
-    #[\Override]
+    #[Override]
     public function version(): string
     {
         return 'Custom Lumen App';
@@ -1460,9 +1472,9 @@ class LumenTestApplication extends Application
 
 class UserFacade {}
 
-class MiniTestTerminateMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestTerminateMiddleware implements MiddlewareInterface
 {
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         return $handler->handle($request);
     }
@@ -1476,7 +1488,7 @@ class MiniTestTerminateMiddleware implements Psr\Http\Server\MiddlewareInterface
     }
 }
 
-class ResponsableResponse implements Illuminate\Contracts\Support\Responsable
+class ResponsableResponse implements Responsable
 {
     public function toResponse($request)
     {
@@ -1494,7 +1506,7 @@ class SendEmails extends Command
     }
 }
 
-class MiniTestParameterizedTerminableMiddleware implements Psr\Http\Server\MiddlewareInterface
+class MiniTestParameterizedTerminableMiddleware implements MiddlewareInterface
 {
     private $parameter1;
 
@@ -1506,7 +1518,7 @@ class MiniTestParameterizedTerminableMiddleware implements Psr\Http\Server\Middl
         $this->parameter2 = $parameter2;
     }
 
-    public function process(ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         return new TextResponse("Parameterized Terminable - {$this->parameter1} - {$this->parameter2}");
     }

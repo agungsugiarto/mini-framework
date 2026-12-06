@@ -113,9 +113,6 @@ class CorsService
      * Create a pattern for a wildcard, based on Str::is() from Laravel.
      *
      * @see https://github.com/laravel/framework/blob/5.5/src/Illuminate/Support/Str.php
-     *
-     * @param  string  $pattern
-     * @return string
      */
     private function convertWildcardToPattern(string $pattern): string
     {

@@ -39,8 +39,6 @@ class ConsoleServiceProvider extends ServiceProvider
 {
     /**
      * The commands to be registered.
-     *
-     * @var array
      */
     protected array $commands = [
         'CacheClear' => 'command.cache.clear',
@@ -72,8 +70,6 @@ class ConsoleServiceProvider extends ServiceProvider
 
     /**
      * The commands to be registered.
-     *
-     * @var array
      */
     protected array $devCommands = [
         'CacheTable' => 'command.cache.table',

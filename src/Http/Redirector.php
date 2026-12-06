@@ -16,12 +16,6 @@ class Redirector
 
     /**
      * Create a new redirect response to the given path.
-     *
-     * @param  string  $path
-     * @param  int  $status
-     * @param  array  $headers
-     * @param  bool  $secure
-     * @return RedirectResponse
      */
     public function to(string $path, int $status = 302, array $headers = [], ?bool $secure = null): RedirectResponse
     {
@@ -33,11 +27,7 @@ class Redirector
     /**
      * Create a new redirect response to a named route.
      *
-     * @param  string  $route
      * @param  array  $parameters
-     * @param  int  $status
-     * @param  array  $headers
-     * @return RedirectResponse
      */
     public function route(string $route, mixed $parameters = [], int $status = 302, array $headers = []): RedirectResponse
     {
@@ -48,11 +38,6 @@ class Redirector
 
     /**
      * Create a new redirect response.
-     *
-     * @param  string  $path
-     * @param  int  $status
-     * @param  array  $headers
-     * @return RedirectResponse
      */
     protected function createRedirect(string $path, int $status, array $headers): RedirectResponse
     {

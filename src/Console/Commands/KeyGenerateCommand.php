@@ -54,9 +54,6 @@ class KeyGenerateCommand extends Command
 
     /**
      * Set the application key in the environment file.
-     *
-     * @param  string  $key
-     * @return bool
      */
     protected function setKeyInEnvironmentFile(#[\SensitiveParameter] string $key): bool
     {
@@ -73,9 +70,6 @@ class KeyGenerateCommand extends Command
 
     /**
      * Write a new environment file with the given key.
-     *
-     * @param  string  $key
-     * @return void
      */
     protected function writeNewEnvironmentFileWith(#[\SensitiveParameter] string $key): void
     {
@@ -88,8 +82,6 @@ class KeyGenerateCommand extends Command
 
     /**
      * Get a regex pattern that will match env APP_KEY with any random key.
-     *
-     * @return string
      */
     protected function keyReplacementPattern(): string
     {

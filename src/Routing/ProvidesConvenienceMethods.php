@@ -4,6 +4,7 @@ namespace Mini\Framework\Routing;
 
 use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
@@ -28,8 +29,6 @@ trait ProvidesConvenienceMethods
 
     /**
      * Set the response builder callback.
-     *
-     * @return void
      */
     public static function buildResponseUsing(Closure $callback): void
     {
@@ -38,8 +37,6 @@ trait ProvidesConvenienceMethods
 
     /**
      * Set the error formatter callback.
-     *
-     * @return void
      */
     public static function formatErrorsUsing(Closure $callback): void
     {
@@ -49,7 +46,6 @@ trait ProvidesConvenienceMethods
     /**
      * Validate the given request with the given rules.
      *
-     * @return array
      *
      * @throws ValidationException
      */
@@ -58,8 +54,7 @@ trait ProvidesConvenienceMethods
         array $rules,
         array $messages = [],
         array $customAttributes = []
-    ): array
-    {
+    ): array {
         $validator = $this->getValidationFactory()->make(
             $request->all(),
             $rules,
@@ -76,8 +71,6 @@ trait ProvidesConvenienceMethods
 
     /**
      * Get the request input based on the given validation rules.
-     *
-     * @return array
      */
     protected function extractInputFromRules(ServerRequestInterface $request, array $rules): array
     {
@@ -89,7 +82,6 @@ trait ProvidesConvenienceMethods
     /**
      * Throw the failed validation exception.
      *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return void
      *
      * @throws ValidationException
@@ -97,8 +89,7 @@ trait ProvidesConvenienceMethods
     protected function throwValidationException(
         ServerRequestInterface $request,
         \Illuminate\Contracts\Validation\Validator $validator
-    ): never
-    {
+    ): never {
         throw new ValidationException($validator, $this->buildFailedValidationResponse(
             $request, $this->formatValidationErrors($validator)
         ));
@@ -134,9 +125,6 @@ trait ProvidesConvenienceMethods
 
     /**
      * Dispatch a job to its appropriate handler.
-     *
-     * @param  mixed  $job
-     * @return mixed
      */
     public function dispatch(mixed $job): mixed
     {
@@ -145,10 +133,6 @@ trait ProvidesConvenienceMethods
 
     /**
      * Dispatch a command to its appropriate handler in the current process.
-     *
-     * @param  mixed  $job
-     * @param  mixed  $handler
-     * @return mixed
      */
     public function dispatchNow(mixed $job, mixed $handler = null): mixed
     {
@@ -157,10 +141,8 @@ trait ProvidesConvenienceMethods
 
     /**
      * Get a validation factory instance.
-     *
-     * @return \Illuminate\Contracts\Validation\Factory
      */
-    protected function getValidationFactory(): \Illuminate\Contracts\Validation\Factory
+    protected function getValidationFactory(): Factory
     {
         return app('validator');
     }

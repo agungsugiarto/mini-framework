@@ -27,8 +27,6 @@ abstract class FormRequest
      * Get the validated data from the request.
      *
      * @param  string|null  $key
-     * @param  mixed  $default
-     * @return mixed
      */
     public function validated(mixed $key = null, mixed $default = null): mixed
     {

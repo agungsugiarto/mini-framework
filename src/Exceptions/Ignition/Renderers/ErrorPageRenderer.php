@@ -2,6 +2,7 @@
 
 namespace Mini\Framework\Exceptions\Ignition\Renderers;
 
+use Illuminate\Foundation\Vite;
 use Mini\Framework\Exceptions\Ignition\ContextProviders\LaravelContextProviderDetector;
 use Mini\Framework\Exceptions\Ignition\Solutions\SolutionTransformers\LaravelSolutionTransformer;
 use Mini\Framework\Exceptions\Ignition\Support\LaravelDocumentationLinkFinder;
@@ -18,7 +19,7 @@ class ErrorPageRenderer
         $vitejsAutoRefresh = '';
 
         if (class_exists('Illuminate\Foundation\Vite')) {
-            $vite = app(\Illuminate\Foundation\Vite::class);
+            $vite = app(Vite::class);
 
             if (is_file($vite->hotFile())) {
                 $vitejsAutoRefresh = $vite->__invoke([]);

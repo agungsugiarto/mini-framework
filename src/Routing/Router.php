@@ -36,8 +36,6 @@ class Router
 
     /**
      * Register a set of routes with a set of shared attributes.
-     *
-     * @return void
      */
     public function group(array $attributes, \Closure $callback): void
     {
@@ -54,8 +52,6 @@ class Router
 
     /**
      * Update the group stack with the given attributes.
-     *
-     * @return void
      */
     protected function updateGroupStack(array $attributes): void
     {
@@ -68,10 +64,6 @@ class Router
 
     /**
      * Merge the given group attributes.
-     *
-     * @param  array  $new
-     * @param  array  $old
-     * @return array
      */
     public function mergeGroup(array $new, array $old): array
     {
@@ -96,9 +88,6 @@ class Router
 
     /**
      * Merge the given group attributes with the last added group.
-     *
-     * @param  array  $new
-     * @return array
      */
     protected function mergeWithLastGroup(array $new): array
     {
@@ -107,10 +96,6 @@ class Router
 
     /**
      * Format the uses prefix for the new group attributes.
-     *
-     * @param  array  $new
-     * @param  array  $old
-     * @return string|null
      */
     protected static function formatUsesPrefix(array $new, array $old): ?string
     {
@@ -125,10 +110,6 @@ class Router
 
     /**
      * Format the prefix for the new group attributes.
-     *
-     * @param  array  $new
-     * @param  array  $old
-     * @return string|null
      */
     protected static function formatGroupPrefix(array $new, array $old): ?string
     {
@@ -143,11 +124,6 @@ class Router
 
     /**
      * Add a route to the collection.
-     *
-     * @param  array|string  $method
-     * @param  string  $uri
-     * @param  mixed  $action
-     * @return void
      */
     public function addRoute(array|string $method, string $uri, mixed $action): void
     {
@@ -188,9 +164,6 @@ class Router
 
     /**
      * Parse the action into an array format.
-     *
-     * @param  mixed  $action
-     * @return array
      */
     protected function parseAction(mixed $action): array
     {
@@ -241,9 +214,6 @@ class Router
 
     /**
      * Determine if the given array is a callable array [class, method].
-     *
-     * @param  mixed  $action
-     * @return bool
      */
     protected function isCallableArray(mixed $action): bool
     {
@@ -263,9 +233,6 @@ class Router
 
     /**
      * Determine if the given array is a single class array [ClassName].
-     *
-     * @param  mixed  $action
-     * @return bool
      */
     protected function isSingleClassArray(mixed $action): bool
     {
@@ -283,8 +250,6 @@ class Router
 
     /**
      * Determine if the router currently has a group stack.
-     *
-     * @return bool
      */
     public function hasGroupStack(): bool
     {
@@ -293,8 +258,6 @@ class Router
 
     /**
      * Merge the group attributes into the action.
-     *
-     * @return array
      */
     protected function mergeGroupAttributes(array $action, array $attributes): array
     {
@@ -312,9 +275,6 @@ class Router
 
     /**
      * Merge the namespace group into the action.
-     *
-     * @param  string  $namespace
-     * @return array
      */
     protected function mergeNamespaceGroup(array $action, ?string $namespace = null): array
     {
@@ -329,7 +289,6 @@ class Router
      * Prepend the namespace onto the use clause.
      *
      * @param  string  $class
-     * @param  string  $namespace
      * @return string
      */
     protected function prependGroupNamespace(mixed $class, ?string $namespace = null): mixed
@@ -357,7 +316,6 @@ class Router
      * Merge the middleware group into the action.
      *
      * @param  array  $middleware
-     * @return array
      */
     protected function mergeMiddlewareGroup(array $action, array|string|null $middleware = null): array
     {
@@ -374,9 +332,6 @@ class Router
 
     /**
      * Merge the as group into the action.
-     *
-     * @param  string  $as
-     * @return array
      */
     protected function mergeAsGroup(array $action, ?string $as = null): array
     {
@@ -394,8 +349,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function head(string $uri, mixed $action): static
@@ -408,8 +361,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function get(string $uri, mixed $action): static
@@ -422,8 +373,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function post(string $uri, mixed $action): static
@@ -436,8 +385,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function put(string $uri, mixed $action): static
@@ -450,8 +397,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function patch(string $uri, mixed $action): static
@@ -464,8 +409,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function delete(string $uri, mixed $action): static
@@ -478,8 +421,6 @@ class Router
     /**
      * Register a route with the application.
      *
-     * @param  string  $uri
-     * @param  mixed  $action
      * @return $this
      */
     public function options(string $uri, mixed $action): static
@@ -491,8 +432,6 @@ class Router
 
     /**
      * Get the raw routes for the application.
-     *
-     * @return array
      */
     public function getRoutes(): array
     {

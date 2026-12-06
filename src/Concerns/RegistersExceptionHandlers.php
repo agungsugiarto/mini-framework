@@ -9,6 +9,7 @@ use Illuminate\Log\LogManager;
 use Mini\Framework\Exceptions\Handler;
 use Mini\Framework\Exceptions\HttpException;
 use Mini\Framework\Exceptions\NotFoundHttpException;
+use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\ErrorHandler\Error\FatalError;
 use Throwable;
@@ -174,7 +175,7 @@ trait RegistersExceptionHandlers
     /**
      * Send the exception to the handler and return the response.
      *
-     * @return \Psr\Http\Message\ResponseInterface
+     * @return ResponseInterface
      */
     protected function sendExceptionToHandler(Throwable $e)
     {

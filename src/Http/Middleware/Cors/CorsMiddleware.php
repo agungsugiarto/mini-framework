@@ -77,8 +77,6 @@ class CorsMiddleware implements MiddlewareInterface
 
     /**
      * Paths by given host or string values in config by default.
-     *
-     * @return array
      */
     protected function getPathsByHost(string $host): array
     {

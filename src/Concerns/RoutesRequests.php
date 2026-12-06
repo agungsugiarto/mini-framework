@@ -39,36 +39,26 @@ trait RoutesRequests
 {
     /**
      * All of the global middleware for the application.
-     *
-     * @var array
      */
     protected array $middleware = [];
 
     /**
      * All of the route specific middleware short-hands.
-     *
-     * @var array
      */
     protected array $routeMiddleware = [];
 
     /**
      * The current route being dispatched.
-     *
-     * @var array
      */
     protected ?array $currentRoute = null;
 
     /**
      * The FastRoute dispatcher.
-     *
-     * @var Dispatcher
      */
     protected ?Dispatcher $dispatcher = null;
 
     /**
      * The middleware transformer instance.
-     *
-     * @var MiddlewareTransformer
      */
     protected ?MiddlewareTransformer $middlewareTransformer = null;
 
@@ -103,8 +93,6 @@ trait RoutesRequests
 
     /**
      * Run the application and send the response.
-     *
-     * @return void
      */
     public function run(?ServerRequestInterface $request = null): void
     {
@@ -121,9 +109,6 @@ trait RoutesRequests
 
     /**
      * Call the terminable middleware.
-     *
-     * @param  mixed  $response
-     * @return void
      */
     protected function callTerminableMiddleware(mixed $response): void
     {
@@ -177,8 +162,6 @@ trait RoutesRequests
 
     /**
      * Parse the incoming request and return the method and path info.
-     *
-     * @return array
      */
     protected function parseIncomingRequest(ServerRequestInterface $request): array
     {
@@ -191,8 +174,6 @@ trait RoutesRequests
 
     /**
      * Create a FastRoute dispatcher instance for the application.
-     *
-     * @return Dispatcher
      */
     protected function createDispatcher(): Dispatcher
     {
@@ -205,8 +186,6 @@ trait RoutesRequests
 
     /**
      * Set the FastRoute dispatcher instance.
-     *
-     * @return void
      */
     public function setDispatcher(Dispatcher $dispatcher): void
     {
@@ -215,9 +194,6 @@ trait RoutesRequests
 
     /**
      * Handle the response from the FastRoute dispatcher.
-     *
-     * @param  array  $routeInfo
-     * @return mixed
      */
     protected function handleDispatcherResponse(array $routeInfo): mixed
     {
@@ -231,9 +207,6 @@ trait RoutesRequests
 
     /**
      * Handle a route found by the dispatcher.
-     *
-     * @param  array  $routeInfo
-     * @return mixed
      */
     protected function handleFoundRoute(array $routeInfo): mixed
     {
@@ -263,9 +236,6 @@ trait RoutesRequests
 
     /**
      * Call the Closure or invokable on the array based route.
-     *
-     * @param  array  $routeInfo
-     * @return mixed
      */
     protected function callActionOnArrayBasedRoute(array $routeInfo): mixed
     {
@@ -300,9 +270,6 @@ trait RoutesRequests
 
     /**
      * Call a controller based route.
-     *
-     * @param  array  $routeInfo
-     * @return mixed
      */
     protected function callControllerAction(array $routeInfo): mixed
     {
@@ -334,11 +301,6 @@ trait RoutesRequests
 
     /**
      * Send the request through a controller.
-     *
-     * @param  mixed  $instance
-     * @param  string  $method
-     * @param  array  $routeInfo
-     * @return mixed
      */
     protected function callController(mixed $instance, string $method, array $routeInfo): mixed
     {
@@ -361,12 +323,6 @@ trait RoutesRequests
 
     /**
      * Send the request through a set of controller middleware.
-     *
-     * @param  mixed  $instance
-     * @param  string  $method
-     * @param  array  $routeInfo
-     * @param  array  $middleware
-     * @return mixed
      */
     protected function callControllerWithMiddleware(mixed $instance, string $method, array $routeInfo, array $middleware): mixed
     {
@@ -379,8 +335,6 @@ trait RoutesRequests
 
     /**
      * Call a controller callable and return the response.
-     *
-     * @return ResponseInterface
      */
     protected function callControllerCallable(callable $callable, array $parameters = []): ResponseInterface
     {
@@ -395,9 +349,6 @@ trait RoutesRequests
 
     /**
      * Gather the full class names for the middleware short-cut string.
-     *
-     * @param  string|array  $middleware
-     * @return array
      */
     protected function gatherMiddlewareClassNames(array|string $middleware): array
     {
@@ -439,7 +390,6 @@ trait RoutesRequests
      * Prepare the response for sending.
      *
      * @param  mixed|ResponseInterface  $response
-     * @return ResponseInterface
      */
     public function prepareResponse(mixed $response): ResponseInterface
     {
@@ -481,8 +431,6 @@ trait RoutesRequests
 
     /**
      * Determines whether middleware should be skipped during request.
-     *
-     * @return bool
      */
     protected function shouldSkipMiddleware(): bool
     {
@@ -491,8 +439,6 @@ trait RoutesRequests
 
     /**
      * Get the middleware transformer instance.
-     *
-     * @return MiddlewareTransformer
      */
     protected function getMiddlewareTransformer(): MiddlewareTransformer
     {

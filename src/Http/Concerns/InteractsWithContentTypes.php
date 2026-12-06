@@ -8,8 +8,6 @@ trait InteractsWithContentTypes
 {
     /**
      * Determine if the request is sending JSON.
-     *
-     * @return bool
      */
     public function isJson(): bool
     {
@@ -23,8 +21,6 @@ trait InteractsWithContentTypes
      * It is known to work with common JavaScript frameworks:
      *
      * @see https://wikipedia.org/wiki/List_of_Ajax_frameworks#JavaScript
-     *
-     * @return bool
      */
     public function isXmlHttpRequest(): bool
     {
@@ -33,8 +29,6 @@ trait InteractsWithContentTypes
 
     /**
      * Determine if the request is the result of an AJAX call.
-     *
-     * @return bool
      */
     public function ajax(): bool
     {
@@ -43,8 +37,6 @@ trait InteractsWithContentTypes
 
     /**
      * Determine if the request is the result of a PJAX call.
-     *
-     * @return bool
      */
     public function pjax(): bool
     {

@@ -9,8 +9,6 @@ class HttpResponseException extends RuntimeException
 {
     /**
      * The underlying response instance.
-     *
-     * @var Response
      */
     protected Response $response;
 

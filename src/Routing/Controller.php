@@ -13,9 +13,6 @@ class Controller
 
     /**
      * Define a middleware on the controller.
-     *
-     * @param  string  $middleware
-     * @return void
      */
     public function middleware(string $middleware, array $options = []): void
     {
@@ -24,9 +21,6 @@ class Controller
 
     /**
      * Get the middleware for a given method.
-     *
-     * @param  string  $method
-     * @return array
      */
     public function getMiddlewareForMethod(string $method): array
     {

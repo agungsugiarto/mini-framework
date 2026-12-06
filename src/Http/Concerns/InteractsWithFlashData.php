@@ -3,6 +3,7 @@
 namespace Mini\Framework\Http\Concerns;
 
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Session\Store;
 use RuntimeException;
 
 trait InteractsWithFlashData
@@ -21,8 +22,6 @@ trait InteractsWithFlashData
 
     /**
      * Flash the input for the current request to the session.
-     *
-     * @return void
      */
     public function flash(): void
     {
@@ -33,7 +32,6 @@ trait InteractsWithFlashData
      * Flash only some of the input to the session.
      *
      * @param  array|mixed  $keys
-     * @return void
      */
     public function flashOnly(mixed $keys): void
     {
@@ -46,7 +44,6 @@ trait InteractsWithFlashData
      * Flash only some of the input to the session.
      *
      * @param  array|mixed  $keys
-     * @return void
      */
     public function flashExcept(mixed $keys): void
     {
@@ -57,8 +54,6 @@ trait InteractsWithFlashData
 
     /**
      * Flush all of the old input from the session.
-     *
-     * @return void
      */
     public function flush(): void
     {
@@ -68,11 +63,10 @@ trait InteractsWithFlashData
     /**
      * Get the session associated with the request.
      *
-     * @return \Illuminate\Session\Store
      *
      * @throws RuntimeException
      */
-    public function session(): \Illuminate\Session\Store
+    public function session(): Store
     {
         if (! $this->hasSession()) {
             throw new RuntimeException('Session store not set on request.');
@@ -87,8 +81,6 @@ trait InteractsWithFlashData
      * This method does not give any information about the state of the session object,
      * like whether the session is started or not. It is just a way to check if this Request
      * is associated with a Session instance.
-     *
-     * @return bool
      */
     public function hasSession(): bool
     {

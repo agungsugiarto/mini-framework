@@ -27,36 +27,26 @@ class Kernel implements KernelContract
 {
     /**
      * The application implementation.
-     *
-     * @var Application
      */
     protected Application $app;
 
     /**
      * The Symfony event dispatcher implementation.
-     *
-     * @var EventDispatcherInterface|null
      */
     protected ?EventDispatcherInterface $symfonyDispatcher = null;
 
     /**
      * The Artisan application instance.
-     *
-     * @var Artisan
      */
     protected ?Artisan $artisan = null;
 
     /**
      * Indicates if facade aliases are enabled for the console.
-     *
-     * @var bool
      */
     protected bool $aliases = true;
 
     /**
      * The Artisan commands provided by the application.
-     *
-     * @var array
      */
     protected array $commands = [];
 

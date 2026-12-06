@@ -11,36 +11,26 @@ class UrlGenerator
 {
     /**
      * The application instance.
-     *
-     * @var Application
      */
     protected readonly Application $app;
 
     /**
      * The forced URL root.
-     *
-     * @var string
      */
     protected ?string $forcedRoot = null;
 
     /**
      * The forced schema for URLs.
-     *
-     * @var string
      */
     protected ?string $forceScheme = null;
 
     /**
      * The cached URL root.
-     *
-     * @var string|null
      */
     protected ?string $cachedRoot = null;
 
     /**
      * A cached copy of the URL schema for the current request.
-     *
-     * @var string|null
      */
     protected ?string $cachedSchema = null;
 
@@ -57,8 +47,6 @@ class UrlGenerator
 
     /**
      * Get the full URL for the current request.
-     *
-     * @return string
      */
     public function full(): string
     {
@@ -67,8 +55,6 @@ class UrlGenerator
 
     /**
      * Get the current URL for the request.
-     *
-     * @return string
      */
     public function current(): string
     {
@@ -77,11 +63,6 @@ class UrlGenerator
 
     /**
      * Generate a url for the application.
-     *
-     * @param  string  $path
-     * @param  array  $extra
-     * @param  bool  $secure
-     * @return string
      */
     public function to(string $path, array $extra = [], ?bool $secure = null): string
     {
@@ -110,10 +91,6 @@ class UrlGenerator
 
     /**
      * Generate a secure, absolute URL to the given path.
-     *
-     * @param  string  $path
-     * @param  array  $parameters
-     * @return string
      */
     public function secure(string $path, array $parameters = []): string
     {
@@ -122,10 +99,6 @@ class UrlGenerator
 
     /**
      * Generate a URL to an application asset.
-     *
-     * @param  string  $path
-     * @param  bool|null  $secure
-     * @return string
      */
     public function asset(string $path, ?bool $secure = null): string
     {
@@ -143,11 +116,6 @@ class UrlGenerator
 
     /**
      * Generate a URL to an application asset from a root domain such as CDN etc.
-     *
-     * @param  string  $root
-     * @param  string  $path
-     * @param  bool|null  $secure
-     * @return string
      */
     public function assetFrom(string $root, string $path, ?bool $secure = null): string
     {
@@ -161,9 +129,6 @@ class UrlGenerator
 
     /**
      * Remove the index.php file from a path.
-     *
-     * @param  string  $root
-     * @return string
      */
     protected function removeIndex(string $root): string
     {
@@ -174,9 +139,6 @@ class UrlGenerator
 
     /**
      * Generate a URL to a secure asset.
-     *
-     * @param  string  $path
-     * @return string
      */
     public function secureAsset(string $path): string
     {
@@ -185,9 +147,6 @@ class UrlGenerator
 
     /**
      * Force the schema for URLs.
-     *
-     * @param  string  $schema
-     * @return void
      */
     public function forceScheme(string $schema): void
     {
@@ -198,9 +157,6 @@ class UrlGenerator
 
     /**
      * Get the default scheme for a raw URL.
-     *
-     * @param  bool|null  $secure
-     * @return string
      */
     public function formatScheme(?bool $secure = null): string
     {
@@ -218,10 +174,6 @@ class UrlGenerator
     /**
      * Get the URL to a named route.
      *
-     * @param  string  $name
-     * @param  mixed  $parameters
-     * @param  bool|null  $secure
-     * @return string
      *
      * @throws \InvalidArgumentException
      */
@@ -254,9 +206,6 @@ class UrlGenerator
 
     /**
      * Determine if the given path is a valid URL.
-     *
-     * @param  string  $path
-     * @return bool
      */
     public function isValidUrl(string $path): bool
     {
@@ -269,9 +218,6 @@ class UrlGenerator
 
     /**
      * Get the scheme for a raw URL.
-     *
-     * @param  bool|null  $secure
-     * @return string
      */
     protected function getSchemeForUrl(?bool $secure): string
     {
@@ -290,7 +236,6 @@ class UrlGenerator
      * Format the array of URL parameters.
      *
      * @param  mixed|array  $parameters
-     * @return array
      */
     public function formatParameters(mixed $parameters): array
     {
@@ -307,10 +252,6 @@ class UrlGenerator
 
     /**
      * Replace the route parameters with their parameter.
-     *
-     * @param  string  $route
-     * @param  array  $parameters
-     * @return string
      */
     protected function replaceRouteParameters(string $route, array &$parameters = []): string
     {
@@ -321,10 +262,6 @@ class UrlGenerator
 
     /**
      * Get the base URL for the request.
-     *
-     * @param  string  $scheme
-     * @param  string  $root
-     * @return string
      */
     protected function getRootUrl(string $scheme, ?string $root = null): string
     {
@@ -345,9 +282,6 @@ class UrlGenerator
 
     /**
      * Set the forced root URL.
-     *
-     * @param  string  $root
-     * @return void
      */
     public function forceRootUrl(string $root): void
     {
@@ -358,11 +292,6 @@ class UrlGenerator
 
     /**
      * Format the given URL segments into a single URL.
-     *
-     * @param  string  $root
-     * @param  string  $path
-     * @param  string  $tail
-     * @return string
      */
     protected function trimUrl(string $root, string $path, string $tail = ''): string
     {

@@ -2,6 +2,7 @@
 
 namespace Mini\Framework\Http\Middleware;
 
+use Illuminate\Cache\Store;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Carbon;
@@ -16,8 +17,6 @@ class StartSession implements MiddlewareInterface
 {
     /**
      * The session manager.
-     *
-     * @var SessionManager
      */
     protected SessionManager $manager;
 
@@ -123,9 +122,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Start the session for the given request.
-     *
-     * @param  Session  $session
-     * @return Session
      */
     protected function startSession(ServerRequestInterface $request, Session $session): Session
     {
@@ -138,8 +134,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Get the session implementation from the manager.
-     *
-     * @return Session
      */
     public function getSession(ServerRequestInterface $request): Session
     {
@@ -150,8 +144,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Remove the garbage from the session if necessary.
-     *
-     * @return void
      */
     protected function collectGarbage(Session $session): void
     {
@@ -167,8 +159,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Determine if the configuration odds hit the lottery.
-     *
-     * @return bool
      */
     protected function configHitsLottery(array $config): bool
     {
@@ -177,9 +167,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Store the current URL for the request if necessary.
-     *
-     * @param  Session  $session
-     * @return void
      */
     protected function storeCurrentUrl(ServerRequestInterface $request, Session $session): void
     {
@@ -214,8 +201,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Get the session lifetime in seconds.
-     *
-     * @return int
      */
     protected function getSessionLifetimeInSeconds(): int
     {
@@ -224,8 +209,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Get the cookie lifetime in seconds.
-     *
-     * @return \DateTimeInterface|int
      */
     protected function getCookieExpirationDate(): \DateTimeInterface|int
     {
@@ -238,8 +221,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Determine if a session driver has been configured.
-     *
-     * @return bool
      */
     protected function sessionConfigured(): bool
     {
@@ -248,8 +229,6 @@ class StartSession implements MiddlewareInterface
 
     /**
      * Determine if the configured session driver is persistent.
-     *
-     * @return bool
      */
     protected function sessionIsPersistent(?array $config = null): bool
     {
@@ -261,8 +240,7 @@ class StartSession implements MiddlewareInterface
     /**
      * Resolve the given cache driver.
      *
-     * @param  string  $driver
-     * @return \Illuminate\Cache\Store
+     * @return Store
      */
     protected function cache(string $driver): \Illuminate\Contracts\Cache\Store
     {

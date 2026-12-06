@@ -18,8 +18,6 @@ class Pipeline extends BasePipeline
 {
     /**
      * Get a Closure that represents a slice of the application onion.
-     *
-     * @return BaseClosure
      */
     #[\Override]
     protected function carry(): BaseClosure
@@ -39,8 +37,6 @@ class Pipeline extends BasePipeline
 
     /**
      * Get the initial slice to begin the stack call.
-     *
-     * @return BaseClosure
      */
     #[\Override]
     protected function prepareDestination(BaseClosure $destination): BaseClosure
@@ -57,7 +53,6 @@ class Pipeline extends BasePipeline
     /**
      * Handle the given exception.
      *
-     * @param  mixed  $passable
      * @return mixed
      */
     #[\Override]
