@@ -3,53 +3,43 @@
 namespace Mini\Framework\Routing;
 
 use Illuminate\Support\Arr;
+use Mini\Framework\Application;
+use Mini\Framework\Routing\Attributes\Group;
+use Mini\Framework\Routing\Attributes\Middleware;
+use Mini\Framework\Routing\Attributes\Route as RouteAttribute;
+use ReflectionAttribute;
+use ReflectionClass;
 
 class Router
 {
+    protected static array $attributeRouteCache = [];
+
     /**
      * The application instance.
-     *
-     * @var \Mini\Framework\Application
      */
-    public $app;
+    public function __construct(public Application $app) {}
 
     /**
      * The route group attribute stack.
-     *
-     * @var array
      */
-    protected $groupStack = [];
+    protected array $groupStack = [];
 
     /**
      * All of the routes waiting to be registered.
-     *
-     * @var array
      */
-    protected $routes = [];
+    protected array $routes = [];
 
     /**
      * All of the named routes and URI pairs.
-     *
-     * @var array
      */
-    public $namedRoutes = [];
-
-    /**
-     * Router constructor.
-     *
-     * @param  \Mini\Framework\Application  $app
-     */
-    public function __construct($app)
-    {
-        $this->app = $app;
-    }
+    public array $namedRoutes = [];
 
     /**
      * Register a set of routes with a set of shared attributes.
      *
      * @return void
      */
-    public function group(array $attributes, \Closure $callback)
+    public function group(array $attributes, \Closure $callback): void
     {
         if (isset($attributes['middleware']) && is_string($attributes['middleware'])) {
             $attributes['middleware'] = explode('|', $attributes['middleware']);
@@ -67,7 +57,7 @@ class Router
      *
      * @return void
      */
-    protected function updateGroupStack(array $attributes)
+    protected function updateGroupStack(array $attributes): void
     {
         if (! empty($this->groupStack)) {
             $attributes = $this->mergeWithLastGroup($attributes);
@@ -83,7 +73,7 @@ class Router
      * @param  array  $old
      * @return array
      */
-    public function mergeGroup($new, $old)
+    public function mergeGroup(array $new, array $old): array
     {
         $new['namespace'] = static::formatUsesPrefix($new, $old);
 
@@ -110,7 +100,7 @@ class Router
      * @param  array  $new
      * @return array
      */
-    protected function mergeWithLastGroup($new)
+    protected function mergeWithLastGroup(array $new): array
     {
         return $this->mergeGroup($new, end($this->groupStack));
     }
@@ -122,7 +112,7 @@ class Router
      * @param  array  $old
      * @return string|null
      */
-    protected static function formatUsesPrefix($new, $old)
+    protected static function formatUsesPrefix(array $new, array $old): ?string
     {
         if (isset($new['namespace'])) {
             return isset($old['namespace']) && strpos($new['namespace'], '\\') !== 0
@@ -140,7 +130,7 @@ class Router
      * @param  array  $old
      * @return string|null
      */
-    protected static function formatGroupPrefix($new, $old)
+    protected static function formatGroupPrefix(array $new, array $old): ?string
     {
         $oldPrefix = $old['prefix'] ?? null;
 
@@ -159,7 +149,7 @@ class Router
      * @param  mixed  $action
      * @return void
      */
-    public function addRoute($method, $uri, $action)
+    public function addRoute(array|string $method, string $uri, mixed $action): void
     {
         $action = $this->parseAction($action);
 
@@ -202,7 +192,7 @@ class Router
      * @param  mixed  $action
      * @return array
      */
-    protected function parseAction($action)
+    protected function parseAction(mixed $action): array
     {
         if (is_string($action)) {
             // Handle single class name (invokable controller)
@@ -255,7 +245,7 @@ class Router
      * @param  mixed  $action
      * @return bool
      */
-    protected function isCallableArray($action)
+    protected function isCallableArray(mixed $action): bool
     {
         return is_array($action)
             && count($action) === 2
@@ -277,7 +267,7 @@ class Router
      * @param  mixed  $action
      * @return bool
      */
-    protected function isSingleClassArray($action)
+    protected function isSingleClassArray(mixed $action): bool
     {
         return is_array($action)
             && count($action) === 1
@@ -296,7 +286,7 @@ class Router
      *
      * @return bool
      */
-    public function hasGroupStack()
+    public function hasGroupStack(): bool
     {
         return ! empty($this->groupStack);
     }
@@ -306,7 +296,7 @@ class Router
      *
      * @return array
      */
-    protected function mergeGroupAttributes(array $action, array $attributes)
+    protected function mergeGroupAttributes(array $action, array $attributes): array
     {
         $namespace = $attributes['namespace'] ?? null;
         $middleware = $attributes['middleware'] ?? null;
@@ -326,7 +316,7 @@ class Router
      * @param  string  $namespace
      * @return array
      */
-    protected function mergeNamespaceGroup(array $action, $namespace = null)
+    protected function mergeNamespaceGroup(array $action, ?string $namespace = null): array
     {
         if (isset($namespace, $action['uses'])) {
             $action['uses'] = $this->prependGroupNamespace($action['uses'], $namespace);
@@ -342,7 +332,7 @@ class Router
      * @param  string  $namespace
      * @return string
      */
-    protected function prependGroupNamespace($class, $namespace = null)
+    protected function prependGroupNamespace(mixed $class, ?string $namespace = null): mixed
     {
         if (! is_string($class)) {
             return $class;
@@ -369,7 +359,7 @@ class Router
      * @param  array  $middleware
      * @return array
      */
-    protected function mergeMiddlewareGroup(array $action, $middleware = null)
+    protected function mergeMiddlewareGroup(array $action, array|string|null $middleware = null): array
     {
         if (isset($middleware)) {
             if (isset($action['middleware'])) {
@@ -388,7 +378,7 @@ class Router
      * @param  string  $as
      * @return array
      */
-    protected function mergeAsGroup(array $action, $as = null)
+    protected function mergeAsGroup(array $action, ?string $as = null): array
     {
         if (isset($as) && ! empty($as)) {
             if (isset($action['as'])) {
@@ -408,7 +398,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function head($uri, $action)
+    public function head(string $uri, mixed $action): static
     {
         $this->addRoute('HEAD', $uri, $action);
 
@@ -422,7 +412,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function get($uri, $action)
+    public function get(string $uri, mixed $action): static
     {
         $this->addRoute('GET', $uri, $action);
 
@@ -436,7 +426,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function post($uri, $action)
+    public function post(string $uri, mixed $action): static
     {
         $this->addRoute('POST', $uri, $action);
 
@@ -450,7 +440,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function put($uri, $action)
+    public function put(string $uri, mixed $action): static
     {
         $this->addRoute('PUT', $uri, $action);
 
@@ -464,7 +454,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function patch($uri, $action)
+    public function patch(string $uri, mixed $action): static
     {
         $this->addRoute('PATCH', $uri, $action);
 
@@ -478,7 +468,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function delete($uri, $action)
+    public function delete(string $uri, mixed $action): static
     {
         $this->addRoute('DELETE', $uri, $action);
 
@@ -492,7 +482,7 @@ class Router
      * @param  mixed  $action
      * @return $this
      */
-    public function options($uri, $action)
+    public function options(string $uri, mixed $action): static
     {
         $this->addRoute('OPTIONS', $uri, $action);
 
@@ -504,8 +494,126 @@ class Router
      *
      * @return array
      */
-    public function getRoutes()
+    public function getRoutes(): array
     {
         return $this->routes;
+    }
+
+    /**
+     * Register routes declared as controller attributes.
+     */
+    public function registerController(string $controllerClass): static
+    {
+        $metadata = self::$attributeRouteCache[$controllerClass] ??=
+            $this->scanControllerAttributes($controllerClass);
+
+        $group = $metadata['group'];
+        if ($metadata['classMiddleware'] !== []) {
+            $group['middleware'] = array_merge(
+                is_array($group['middleware'] ?? null)
+                    ? $group['middleware']
+                    : explode('|', $group['middleware'] ?? ''),
+                $metadata['classMiddleware']
+            );
+        }
+
+        $registerRoutes = function (Router $router) use ($controllerClass, $metadata): void {
+            foreach ($metadata['methods'] as $methodName => $methodMetadata) {
+                foreach ($methodMetadata['routes'] as $route) {
+                    $middleware = array_merge(
+                        $methodMetadata['middleware'],
+                        $route->middleware
+                    );
+
+                    $action = ['uses' => [$controllerClass, $methodName]];
+
+                    if ($route->name !== null) {
+                        $action['as'] = $route->name;
+                    }
+
+                    if ($middleware !== []) {
+                        $action['middleware'] = $middleware;
+                    }
+
+                    $router->addRoute($route->methods, $route->uri, $action);
+                }
+            }
+        };
+
+        if ($group === []) {
+            $registerRoutes($this);
+        } else {
+            $this->group($group, $registerRoutes);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Cache controller attribute metadata so request handling never reflects controllers.
+     */
+    protected function scanControllerAttributes(string $controllerClass): array
+    {
+        if (! class_exists($controllerClass)) {
+            throw new \InvalidArgumentException("Controller [{$controllerClass}] does not exist.");
+        }
+
+        $reflection = new ReflectionClass($controllerClass);
+        $groupAttribute = $reflection->getAttributes(Group::class)[0] ?? null;
+        $group = [];
+
+        if ($groupAttribute !== null) {
+            $groupInstance = $groupAttribute->newInstance();
+            $group = array_filter([
+                'prefix' => $groupInstance->prefix,
+                'as' => $groupInstance->as,
+                'middleware' => $groupInstance->middleware,
+                'namespace' => $groupInstance->namespace,
+            ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
+        }
+
+        $classMiddleware = [];
+        foreach ($reflection->getAttributes(Middleware::class) as $attribute) {
+            array_push($classMiddleware, ...$attribute->newInstance()->middleware);
+        }
+
+        $methods = [];
+        foreach ($reflection->getMethods() as $method) {
+            $routeAttributes = $method->getAttributes(
+                RouteAttribute::class,
+                ReflectionAttribute::IS_INSTANCEOF
+            );
+
+            if ($routeAttributes === []) {
+                continue;
+            }
+
+            if (! $method->isPublic() || $method->isAbstract()) {
+                throw new \InvalidArgumentException(
+                    "Attributed route method [{$controllerClass}::{$method->getName()}] must be public and concrete."
+                );
+            }
+
+            $routes = array_map(
+                static fn (ReflectionAttribute $attribute): RouteAttribute => $attribute->newInstance(),
+                $routeAttributes
+            );
+
+            $middleware = [];
+            foreach ($method->getAttributes(Middleware::class) as $attribute) {
+                array_push($middleware, ...$attribute->newInstance()->middleware);
+            }
+
+            $methods[$method->getName()] = [
+                'routes' => $routes,
+                'middleware' => $middleware,
+            ];
+        }
+
+        return [
+            'group' => $group,
+            'classMiddleware' => $classMiddleware,
+            'methods' => $methods,
+        ];
     }
 }
