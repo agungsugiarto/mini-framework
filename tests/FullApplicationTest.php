@@ -2,6 +2,7 @@
 
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\View\ViewServiceProvider;
 use Laminas\Diactoros\Response;
 use Laminas\Diactoros\Response\TextResponse;
@@ -19,6 +20,11 @@ use Symfony\Component\Console\Output\NullOutput;
 
 class FullApplicationTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        Facade::clearResolvedInstances();
+    }
+
     protected function tearDown(): void
     {
         m::close();
@@ -801,7 +807,7 @@ class FullApplicationTest extends TestCase
         $app->register(ConsoleServiceProvider::class);
         $command = $app->make('command.queue.batches-table');
         $this->assertNotNull($command);
-        $this->assertEquals('queue:batches-table', $command->getName());
+        $this->assertEquals('make:queue-batches-table', $command->getName());
     }
 
     public function test_handling_commands_terminates_application()

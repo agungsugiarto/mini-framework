@@ -165,7 +165,7 @@ class Application extends Container implements RequestHandlerInterface
      */
     public function version()
     {
-        return 'PHP Mini Framework (v1.0.0-beta.01) (Illuminate Components ^9.21)';
+        return 'PHP Mini Framework (v3.x) (Illuminate Components ^11.0)';
     }
 
     /**
@@ -201,6 +201,26 @@ class Application extends Container implements RequestHandlerInterface
         }
 
         return $env;
+    }
+
+    /**
+     * Determine if the application is in the local environment.
+     *
+     * @return bool
+     */
+    public function isLocal()
+    {
+        return $this->environment() === 'local';
+    }
+
+    /**
+     * Determine if the application is in the production environment.
+     *
+     * @return bool
+     */
+    public function isProduction()
+    {
+        return $this->environment() === 'production';
     }
 
     /**
@@ -719,7 +739,9 @@ class Application extends Container implements RequestHandlerInterface
             $merged = array_merge($defaults, $userAliases);
 
             foreach ($merged as $original => $alias) {
-                class_alias($original, $alias);
+                if (! class_exists($alias)) {
+                    class_alias($original, $alias);
+                }
             }
         }
     }
@@ -862,7 +884,7 @@ class Application extends Container implements RequestHandlerInterface
      */
     public function runningUnitTests()
     {
-        return $this->environment() == 'testing';
+        return $this->environment() === 'testing';
     }
 
     /**
@@ -933,6 +955,7 @@ class Application extends Container implements RequestHandlerInterface
         $this->router = null;
         $this->dispatcher = null;
         static::$instance = null;
+        static::$aliasesRegistered = false;
     }
 
     /**

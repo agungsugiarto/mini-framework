@@ -208,8 +208,8 @@ class ConsoleServiceProvider extends ServiceProvider
      */
     protected function registerMigrateFreshCommand()
     {
-        $this->app->singleton('command.migrate.fresh', function () {
-            return new MigrateFreshCommand;
+        $this->app->singleton('command.migrate.fresh', function ($app) {
+            return new MigrateFreshCommand($app['migrator']);
         });
     }
 
