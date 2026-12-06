@@ -10,6 +10,13 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Contracts\Broadcasting\Factory;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Filesystem\Cloud;
+use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseServiceProvider;
 use Illuminate\Database\MigrationServiceProvider;
 use Illuminate\Encryption\EncryptionServiceProvider;
@@ -20,9 +27,20 @@ use Illuminate\Hashing\HashServiceProvider;
 use Illuminate\Log\LogManager;
 use Illuminate\Pagination\PaginationServiceProvider;
 use Illuminate\Queue\QueueServiceProvider;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\RedisManager;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Composer;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Translation\TranslationServiceProvider;
@@ -35,6 +53,7 @@ use Mini\Framework\Http\Middleware\StartSession;
 use Mini\Framework\Providers\CorsServiceProvider;
 use Mini\Framework\Routing\Router;
 use Mini\Framework\Validation\ValidationServiceProvider;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -722,15 +741,15 @@ class Application extends Container implements RequestHandlerInterface
     public function withAliases($userAliases = [])
     {
         $defaults = [
-            \Illuminate\Support\Facades\Cache::class => 'Cache',
-            \Illuminate\Support\Facades\DB::class => 'DB',
-            \Illuminate\Support\Facades\Event::class => 'Event',
-            \Illuminate\Support\Facades\Log::class => 'Log',
-            \Illuminate\Support\Facades\Queue::class => 'Queue',
-            \Illuminate\Support\Facades\Schema::class => 'Schema',
-            \Illuminate\Support\Facades\Storage::class => 'Storage',
-            \Illuminate\Support\Facades\URL::class => 'URL',
-            \Illuminate\Support\Facades\Validator::class => 'Validator',
+            Cache::class => 'Cache',
+            DB::class => 'DB',
+            Event::class => 'Event',
+            Log::class => 'Log',
+            Queue::class => 'Queue',
+            Schema::class => 'Schema',
+            Storage::class => 'Storage',
+            URL::class => 'URL',
+            Validator::class => 'Validator',
         ];
 
         if (! static::$aliasesRegistered) {
@@ -1040,30 +1059,30 @@ class Application extends Container implements RequestHandlerInterface
         $this->aliases = [
             \Illuminate\Contracts\Foundation\Application::class => 'app',
             \Illuminate\Contracts\Cache\Factory::class => 'cache',
-            \Illuminate\Contracts\Cache\Repository::class => 'cache.store',
+            Repository::class => 'cache.store',
             \Illuminate\Contracts\Config\Repository::class => 'config',
             ConfigRepository::class => 'config',
             Container::class => 'app',
             \Illuminate\Contracts\Container\Container::class => 'app',
-            \Illuminate\Database\ConnectionResolverInterface::class => 'db',
-            \Illuminate\Database\DatabaseManager::class => 'db',
-            \Illuminate\Contracts\Encryption\Encrypter::class => 'encrypter',
+            ConnectionResolverInterface::class => 'db',
+            DatabaseManager::class => 'db',
+            Encrypter::class => 'encrypter',
             \Illuminate\Contracts\Events\Dispatcher::class => 'events',
             \Illuminate\Contracts\Filesystem\Factory::class => 'filesystem',
             \Illuminate\Contracts\Filesystem\Filesystem::class => 'filesystem.disk',
-            \Illuminate\Contracts\Filesystem\Cloud::class => 'filesystem.cloud',
-            \Illuminate\Contracts\Hashing\Hasher::class => 'hash',
+            Cloud::class => 'filesystem.cloud',
+            Hasher::class => 'hash',
             'log' => LoggerInterface::class,
             \Illuminate\Contracts\Queue\Factory::class => 'queue',
             \Illuminate\Contracts\Queue\Queue::class => 'queue.connection',
-            \Illuminate\Redis\RedisManager::class => 'redis',
+            RedisManager::class => 'redis',
             \Illuminate\Contracts\Redis\Factory::class => 'redis',
-            \Illuminate\Redis\Connections\Connection::class => 'redis.connection',
+            Connection::class => 'redis.connection',
             \Illuminate\Contracts\Redis\Connection::class => 'redis.connection',
-            'request' => \Psr\Http\Message\ServerRequestInterface::class,
+            'request' => ServerRequestInterface::class,
             Router::class => 'router',
             SessionManager::class => 'session',
-            \Illuminate\Contracts\Translation\Translator::class => 'translator',
+            Translator::class => 'translator',
             Routing\UrlGenerator::class => 'url',
             \Illuminate\Contracts\Validation\Factory::class => 'validator',
             \Illuminate\Contracts\View\Factory::class => 'view',
@@ -1082,7 +1101,7 @@ class Application extends Container implements RequestHandlerInterface
         'cache' => 'registerCacheBindings',
         'cache.store' => 'registerCacheBindings',
         \Illuminate\Contracts\Cache\Factory::class => 'registerCacheBindings',
-        \Illuminate\Contracts\Cache\Repository::class => 'registerCacheBindings',
+        Repository::class => 'registerCacheBindings',
         'composer' => 'registerComposerBindings',
         'config' => 'registerConfigBindings',
         'db' => 'registerDatabaseBindings',
@@ -1090,16 +1109,16 @@ class Application extends Container implements RequestHandlerInterface
         'filesystem' => 'registerFilesystemBindings',
         'filesystem.cloud' => 'registerFilesystemBindings',
         'filesystem.disk' => 'registerFilesystemBindings',
-        \Illuminate\Contracts\Filesystem\Cloud::class => 'registerFilesystemBindings',
+        Cloud::class => 'registerFilesystemBindings',
         \Illuminate\Contracts\Filesystem\Filesystem::class => 'registerFilesystemBindings',
         \Illuminate\Contracts\Filesystem\Factory::class => 'registerFilesystemBindings',
         'encrypter' => 'registerEncrypterBindings',
-        \Illuminate\Contracts\Encryption\Encrypter::class => 'registerEncrypterBindings',
+        Encrypter::class => 'registerEncrypterBindings',
         'events' => 'registerEventBindings',
         \Illuminate\Contracts\Events\Dispatcher::class => 'registerEventBindings',
         'files' => 'registerFilesBindings',
         'hash' => 'registerHashBindings',
-        \Illuminate\Contracts\Hashing\Hasher::class => 'registerHashBindings',
+        Hasher::class => 'registerHashBindings',
         'log' => 'registerLogBindings',
         LoggerInterface::class => 'registerLogBindings',
         'queue' => 'registerQueueBindings',

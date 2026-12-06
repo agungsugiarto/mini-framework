@@ -4,6 +4,7 @@ namespace Mini\Framework\Routing;
 
 use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
@@ -150,7 +151,7 @@ trait ProvidesConvenienceMethods
     /**
      * Get a validation factory instance.
      *
-     * @return \Illuminate\Contracts\Validation\Factory
+     * @return Factory
      */
     protected function getValidationFactory()
     {

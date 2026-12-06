@@ -12,9 +12,12 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\JsonResponse;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
+use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
 class Handler implements ExceptionHandler
@@ -86,9 +89,9 @@ class Handler implements ExceptionHandler
     /**
      * Render an exception into an HTTP response.
      *
-     * @param  \Psr\Http\Message\ServerRequestInterface  $request
+     * @param  ServerRequestInterface  $request
      * @param  Throwable|HttpExceptionInterface  $e
-     * @return \Psr\Http\Message\ResponseInterface
+     * @return ResponseInterface
      *
      * @throws Throwable|HttpExceptionInterface
      */
@@ -114,9 +117,9 @@ class Handler implements ExceptionHandler
     /**
      * Prepare a JSON response for the given exception.
      *
-     * @param  \Psr\Http\Message\ServerRequestInterface  $request
+     * @param  ServerRequestInterface  $request
      * @param  Throwable|HttpExceptionInterface  $e
-     * @return \Psr\Http\Message\ResponseInterface
+     * @return ResponseInterface
      */
     protected function prepareJsonResponse($request, Throwable $e)
     {
@@ -152,9 +155,9 @@ class Handler implements ExceptionHandler
     /**
      * Prepare a response for the given exception.
      *
-     * @param  \Psr\Http\Message\ServerRequestInterface  $request
+     * @param  ServerRequestInterface  $request
      * @param  Throwable|HttpExceptionInterface  $e
-     * @return \Psr\Http\Message\ResponseInterface
+     * @return ResponseInterface
      */
     protected function prepareResponse($request, Throwable $e)
     {
@@ -212,7 +215,7 @@ class Handler implements ExceptionHandler
     /**
      * Render an exception to the console.
      *
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
+     * @param  OutputInterface  $output
      * @param  Throwable|HttpExceptionInterface  $e
      * @return void
      */

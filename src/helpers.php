@@ -1,15 +1,24 @@
 <?php
 
+use Illuminate\Broadcasting\PendingBroadcast;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Broadcasting\Factory as BroadcastFactory;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Session\SessionManager;
+use Illuminate\Session\Store;
+use Illuminate\View\View;
 use Laminas\Diactoros\Exception\InvalidArgumentException;
 use Laminas\Diactoros\Exception\UnrecognizedProtocolVersionException;
 use Laminas\Diactoros\Response\RedirectResponse;
 use Laminas\Diactoros\UploadedFile;
+use Mini\Framework\Application;
 use Mini\Framework\Bus\PendingDispatch;
+use Mini\Framework\Exceptions\HttpException;
 use Mini\Framework\Exceptions\Ignition\Renderers\ErrorPageRenderer;
+use Mini\Framework\Exceptions\NotFoundException;
 use Mini\Framework\Http\Redirector;
 use Psr\Http\Message\UploadedFileInterface;
 
@@ -42,8 +51,8 @@ if (! function_exists('abort')) {
      * @param  string  $message
      * @return void
      *
-     * @throws Mini\Framework\Exceptions\HttpException
-     * @throws Mini\Framework\Exceptions\NotFoundException
+     * @throws HttpException
+     * @throws NotFoundException
      */
     function abort($code, $message = '', array $headers = [])
     {
@@ -60,8 +69,8 @@ if (! function_exists('abort_if')) {
      * @param  string  $message
      * @return void
      *
-     * @throws Mini\Framework\Exceptions\HttpException
-     * @throws Mini\Framework\Exceptions\NotFoundException
+     * @throws HttpException
+     * @throws NotFoundException
      */
     function abort_if($boolean, $code, $message = '', array $headers = [])
     {
@@ -80,8 +89,8 @@ if (! function_exists('abort_unless')) {
      * @param  string  $message
      * @return void
      *
-     * @throws Mini\Framework\Exceptions\HttpException
-     * @throws Mini\Framework\Exceptions\NotFoundException
+     * @throws HttpException
+     * @throws NotFoundException
      */
     function abort_unless($boolean, $code, $message = '', array $headers = [])
     {
@@ -96,7 +105,7 @@ if (! function_exists('app')) {
      * Get the available container instance.
      *
      * @param  string|null  $make
-     * @return mixed|Mini\Framework\Application
+     * @return mixed|Application
      */
     function app($make = null, array $parameters = [])
     {
@@ -126,7 +135,7 @@ if (! function_exists('broadcast')) {
      * Begin broadcasting an event.
      *
      * @param  mixed|null  $event
-     * @return Illuminate\Broadcasting\PendingBroadcast
+     * @return PendingBroadcast
      */
     function broadcast($event = null)
     {
@@ -322,7 +331,7 @@ if (! function_exists('session')) {
      *
      * @param  array|string|null  $key
      * @param  mixed  $default
-     * @return mixed|Illuminate\Session\Store|Illuminate\Session\SessionManager
+     * @return mixed|Store|SessionManager
      */
     function session($key = null, $default = null)
     {
@@ -358,7 +367,7 @@ if (! function_exists('trans')) {
      * @param  string|null  $id
      * @param  array  $replace
      * @param  string|null  $locale
-     * @return Illuminate\Contracts\Translation\Translator|string|array|null
+     * @return Translator|string|array|null
      */
     function trans($id = null, $replace = [], $locale = null)
     {
@@ -419,7 +428,7 @@ if (! function_exists('validator')) {
     /**
      * Create a new Validator instance.
      *
-     * @return Illuminate\Contracts\Validation\Validator
+     * @return Validator
      */
     function validator(array $data = [], array $rules = [], array $messages = [], array $customAttributes = [])
     {
@@ -440,7 +449,7 @@ if (! function_exists('view')) {
      * @param  string  $view
      * @param  array  $data
      * @param  array  $mergeData
-     * @return Illuminate\View\View
+     * @return View
      */
     function view($view = null, $data = [], $mergeData = [])
     {

@@ -2,6 +2,7 @@
 
 namespace Mini\Framework\Http\Middleware;
 
+use Illuminate\Cache\Store;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Carbon;
@@ -261,7 +262,7 @@ class StartSession implements MiddlewareInterface
      * Resolve the given cache driver.
      *
      * @param  string  $driver
-     * @return \Illuminate\Cache\Store
+     * @return Store
      */
     protected function cache($driver)
     {

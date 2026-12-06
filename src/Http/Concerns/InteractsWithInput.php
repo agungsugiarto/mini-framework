@@ -3,6 +3,8 @@
 namespace Mini\Framework\Http\Concerns;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Psr\Http\Message\UploadedFileInterface;
 use stdClass;
@@ -233,7 +235,7 @@ trait InteractsWithInput
      * @param  string  $key
      * @param  string|null  $format
      * @param  string|null  $tz
-     * @return \Illuminate\Support\Carbon|null
+     * @return Carbon|null
      */
     public function date($key, $format = null, $tz = null)
     {
@@ -252,7 +254,7 @@ trait InteractsWithInput
      * Retrieve input from the request as a collection.
      *
      * @param  array|string|null  $key
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function collect($key = null)
     {
