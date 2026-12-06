@@ -6,8 +6,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Testing\Assert as PHPUnit;
 use Illuminate\Testing\AssertableJsonString;
+use Illuminate\Testing\TestResponse;
 use Laminas\Diactoros\UriFactory;
 use Mini\Framework\Http\ServerRequestFactory;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 trait MakesHttpRequests
@@ -15,7 +17,7 @@ trait MakesHttpRequests
     /**
      * The last response returned by the application.
      *
-     * @var \Psr\Http\Message\ResponseInterface
+     * @var ResponseInterface
      */
     protected $response;
 
@@ -381,7 +383,7 @@ trait MakesHttpRequests
      * @param  array  $files
      * @param  array  $server
      * @param  array  $content
-     * @return \Illuminate\Testing\TestResponse
+     * @return TestResponse
      */
     public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
     {

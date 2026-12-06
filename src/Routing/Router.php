@@ -3,13 +3,14 @@
 namespace Mini\Framework\Routing;
 
 use Illuminate\Support\Arr;
+use Mini\Framework\Application;
 
 class Router
 {
     /**
      * The application instance.
      *
-     * @var \Mini\Framework\Application
+     * @var Application
      */
     public $app;
 
@@ -37,7 +38,7 @@ class Router
     /**
      * Router constructor.
      *
-     * @param  \Mini\Framework\Application  $app
+     * @param  Application  $app
      */
     public function __construct($app)
     {

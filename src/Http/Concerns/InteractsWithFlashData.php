@@ -3,6 +3,7 @@
 namespace Mini\Framework\Http\Concerns;
 
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Session\Store;
 use RuntimeException;
 
 trait InteractsWithFlashData
@@ -68,7 +69,7 @@ trait InteractsWithFlashData
     /**
      * Get the session associated with the request.
      *
-     * @return \Illuminate\Session\Store
+     * @return Store
      *
      * @throws RuntimeException
      */

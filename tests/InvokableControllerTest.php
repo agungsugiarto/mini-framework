@@ -13,7 +13,7 @@ class InvokableControllerTest extends TestCase
     /**
      * Create the application instance for testing.
      *
-     * @return \Mini\Framework\Application
+     * @return Application
      */
     public function createApplication()
     {

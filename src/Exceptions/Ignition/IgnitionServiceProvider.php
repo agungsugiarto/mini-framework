@@ -26,6 +26,7 @@ use Mini\Framework\Exceptions\Ignition\Solutions\SolutionProviders\SolutionProvi
 use Mini\Framework\Exceptions\Ignition\Support\FlareLogHandler;
 use Mini\Framework\Exceptions\Ignition\Support\SentReports;
 use Mini\Framework\Exceptions\Ignition\Views\ViewExceptionMapper;
+use Mini\Framework\Routing\Router;
 use Monolog\Logger;
 use Spatie\FlareClient\Flare;
 use Spatie\FlareClient\FlareMiddleware\AddSolutions;
@@ -199,7 +200,7 @@ class IgnitionServiceProvider extends ServiceProvider
             'prefix' => config('ignition.housekeeping_endpoint_prefix'),
             'middleware' => [RunnableSolutionsEnabled::class],
             'namespace' => 'Mini\Framework\Exceptions\Ignition\Http\Controllers',
-        ], function (\Mini\Framework\Routing\Router $router) {
+        ], function (Router $router) {
             $router->get('health-check', ['uses' => 'HealthCheckController', 'as' => 'healthCheck']);
             $router->post('execute-solution', ['uses' => 'ExecuteSolutionController', 'as' => 'healthCheck']);
             $router->post('update-config', ['uses' => 'UpdateConfigController', 'as' => 'healthCheck']);

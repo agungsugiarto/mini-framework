@@ -5,8 +5,10 @@ namespace Mini\Framework\Testing;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\View\Component;
+use Mini\Framework\Application;
 use Mockery;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 
@@ -17,7 +19,7 @@ abstract class TestCase extends BaseTestCase
     /**
      * The application instance.
      *
-     * @var \Mini\Framework\Application
+     * @var Application
      */
     protected $app;
 
@@ -40,7 +42,7 @@ abstract class TestCase extends BaseTestCase
      *
      * Needs to be implemented by subclasses.
      *
-     * @return \Mini\Framework\Application
+     * @return Application
      */
     abstract public function createApplication();
 
@@ -187,7 +189,7 @@ abstract class TestCase extends BaseTestCase
     {
         $events = is_array($events) ? $events : func_get_args();
 
-        $mock = Mockery::spy(\Illuminate\Contracts\Events\Dispatcher::class);
+        $mock = Mockery::spy(Dispatcher::class);
 
         $mock->shouldReceive('dispatch')->andReturnUsing(function ($called) use (&$events) {
             foreach ($events as $key => $event) {
@@ -219,7 +221,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function withoutEvents()
     {
-        $mock = Mockery::mock(\Illuminate\Contracts\Events\Dispatcher::class);
+        $mock = Mockery::mock(Dispatcher::class);
 
         $mock->shouldReceive('dispatch');
 
